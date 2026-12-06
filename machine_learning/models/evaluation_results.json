@@ -1,0 +1,49 @@
+{
+  "retailer_code": "bigmart",
+  "target_column": "Item_Outlet_Sales",
+  "split_strategy": "80/20 train-test split (random_state=42) + 5-fold CV on train split only",
+  "leakage_prevention": "All weight medians, positive visibility means, visibility ratios, outlet size modes, scaling, and one-hot encodings are fitted strictly inside sklearn Pipeline on X_train.",
+  "best_model": "Random Forest",
+  "best_model_path": "C:/Users/lenovo/Documents/retail mini project/machine_learning/models/best_bigmart_sales_model.joblib",
+  "models": [
+    {
+      "model_name": "Linear Regression",
+      "target_column": "Item_Outlet_Sales",
+      "r2_score": 0.5959,
+      "mae": 755.09,
+      "rmse": 1048.02,
+      "cv_r2_mean": 0.553,
+      "cv_mae_mean": 853.09,
+      "cv_rmse_mean": 1148.26,
+      "train_rows": 6818,
+      "test_rows": 1705,
+      "is_best_model": false
+    },
+    {
+      "model_name": "Random Forest",
+      "target_column": "Item_Outlet_Sales",
+      "r2_score": 0.6183,
+      "mae": 710.83,
+      "rmse": 1018.61,
+      "cv_r2_mean": 0.5861,
+      "cv_mae_mean": 772.56,
+      "cv_rmse_mean": 1104.46,
+      "train_rows": 6818,
+      "test_rows": 1705,
+      "is_best_model": true
+    },
+    {
+      "model_name": "XGBoost",
+      "target_column": "Item_Outlet_Sales",
+      "r2_score": 0.6029,
+      "mae": 727.22,
+      "rmse": 1038.87,
+      "cv_r2_mean": 0.5799,
+      "cv_mae_mean": 778.65,
+      "cv_rmse_mean": 1112.85,
+      "train_rows": 6818,
+      "test_rows": 1705,
+      "is_best_model": false
+    }
+  ]
+}

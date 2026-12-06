@@ -1,0 +1,233 @@
+{
+  "Random Forest": [
+    {
+      "feature": "Item_MRP",
+      "importance": 0.52249,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Type_Grocery Store",
+      "importance": 0.29071,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Age",
+      "importance": 0.04441,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT027",
+      "importance": 0.0259,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Type_Supermarket Type3",
+      "importance": 0.02267,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Weight_Was_Missing",
+      "importance": 0.02203,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Visibility",
+      "importance": 0.01787,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Weight",
+      "importance": 0.01763,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Visibility_MeanRatio",
+      "importance": 0.01759,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Fat_Content_Clean_Regular",
+      "importance": 0.00145,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Type_Fruits and Vegetables",
+      "importance": 0.00142,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Fat_Content_Clean_Low Fat",
+      "importance": 0.00125,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Type_Supermarket Type1",
+      "importance": 0.00112,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Type_Snack Foods",
+      "importance": 0.00097,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Type_Dairy",
+      "importance": 0.00089,
+      "metric_type": "importance"
+    }
+  ],
+  "XGBoost": [
+    {
+      "feature": "Outlet_Identifier_OUT019",
+      "importance": 0.21253,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Type_Grocery Store",
+      "importance": 0.17792,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT010",
+      "importance": 0.11692,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Type_Supermarket Type3",
+      "importance": 0.07212,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_MRP",
+      "importance": 0.05386,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Type_Supermarket Type1",
+      "importance": 0.05198,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Age",
+      "importance": 0.04715,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT027",
+      "importance": 0.04001,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Weight_Was_Missing",
+      "importance": 0.02947,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Visibility_MeanRatio",
+      "importance": 0.01703,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT018",
+      "importance": 0.01227,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Type_Fruits and Vegetables",
+      "importance": 0.00817,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT049",
+      "importance": 0.00668,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Item_Type_Hard Drinks",
+      "importance": 0.0063,
+      "metric_type": "importance"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT046",
+      "importance": 0.00619,
+      "metric_type": "importance"
+    }
+  ],
+  "Linear Regression": [
+    {
+      "feature": "Item_MRP",
+      "importance": 0.13195,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Type_Grocery Store",
+      "importance": 0.11126,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT027",
+      "importance": 0.07474,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Type_Supermarket Type3",
+      "importance": 0.07474,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT019",
+      "importance": 0.06965,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Type_Supermarket Type1",
+      "importance": 0.0582,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT046",
+      "importance": 0.04522,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT010",
+      "importance": 0.04161,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Size_Medium",
+      "importance": 0.04109,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Location_Type_Tier 1",
+      "importance": 0.03639,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Location_Type_Tier 2",
+      "importance": 0.03307,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Size_Small",
+      "importance": 0.03297,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Item_Type_Seafood",
+      "importance": 0.0283,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT017",
+      "importance": 0.02652,
+      "metric_type": "normalized_abs_coef"
+    },
+    {
+      "feature": "Outlet_Identifier_OUT018",
+      "importance": 0.02169,
+      "metric_type": "normalized_abs_coef"
+    }
+  ]
+}

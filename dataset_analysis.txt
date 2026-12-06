@@ -1,0 +1,295 @@
+================================================================================
+DATASET INSPECTION & INITIALIZATION REPORT
+Project: Comparative Retail Sales Analysis and Machine Learning-Based Sales
+         Prediction of Big Mart and Reliance Retail
+================================================================================
+
+--------------------------------------------------------------------------------
+1. DATASET LOCATION & FILE IDENTIFICATION
+--------------------------------------------------------------------------------
+Workspace Check (c:\Users\lenovo\Documents\retail mini project):
+- The workspace root directory was empty at inspection time (0 dataset files
+  were present directly inside c:\Users\lenovo\Documents\retail mini project).
+- Both datasets were provided as attached conversation uploads:
+  1) bigmart_dataset.csv
+     Path: C:/Users/lenovo/.gemini/antigravity/brain/60ca49fb-f2ef-4ead-94c9-d32f587cf4b1/.user_uploaded/media_1796396011774_c4606762.csv
+     Format: CSV (869,537 bytes) -> NOT an Excel (.xlsx) workbook.
+     Identity: BIG MART dataset (standard Big Mart outlet-item sales dataset).
+  2) Retail_sales_dataset_(1).xlsx
+     Path: C:/Users/lenovo/.gemini/antigravity/brain/60ca49fb-f2ef-4ead-94c9-d32f587cf4b1/.user_uploaded/media_1796396011783_502a7557.xlsx
+     Format: Excel Workbook (.xlsx, 1,336,700 bytes).
+     Identity: CRITICAL MISMATCH — This workbook does NOT identify or contain
+     Reliance Retail data. Its raw data sheet contains 29 invoice line items
+     from 5 invoices (536365-536403) across Australia, United Kingdom, France,
+     and Netherlands (0 rows from India), selling UK giftware/novelty items
+     (matching the public UCI Online Retail dataset sample, with PivotTables
+     refreshed by "Swetanshu").
+
+Original datasets were read in read-only mode and have NOT been modified.
+
+--------------------------------------------------------------------------------
+2. WORKBOOK SHEETS READ
+--------------------------------------------------------------------------------
+A) bigmart_dataset.csv
+   - Single flat CSV table (no multiple sheets).
+   - Dimensions: 8,523 rows x 12 columns.
+
+B) Retail_sales_dataset_(1).xlsx (13 sheets total)
+   1. "total invoice"               : Pivot summary -> Sum of Invoice = 15555023
+   2. "total stock code"            : Pivot summary -> Sum of StockCode = 1096087
+   3. "Total Quantity"              : Pivot summary -> Sum of Quantity = 346
+   4. "Total price"                 : Pivot summary -> Sum of Price = 132.72
+   5. "total number of countries"   : Pivot summary -> Count of Country = 29
+   6. "Description and stock code " : Pivot summary -> 27 Descriptions vs Sum of StockCode (Grand Total = 1096087)
+   7. "Invoice and Quantity"        : Pivot summary -> 5 Invoices vs Sum of Quantity (Grand Total = 346)
+   8. "Descrption and total price"  : Pivot summary -> 27 Descriptions vs Sum of Price (Grand Total = 132.72)
+   9. "Sheet12"                     : Pivot summary -> 9 Descriptions vs Sum of Customer ID (Grand Total = 148395)
+  10. "Sheet14"                     : Pivot summary -> 23 StockCodes vs Count of Country (Grand Total = 29)
+  11. "Retail sales datasheet"      : RAW DATA TABLE -> 1 header row + 29 data rows x 7 columns
+  12. "Questions "                  : 8 prompt/question text lines (e.g., "Show the total invoice ")
+  13. "Dashboard"                   : 0 tabular cell values; contains embedded images, slicers, and 5 PivotCharts
+
+Note: PivotCache record count is 29, confirming there are no extra hidden data
+rows behind the 29 rows in "Retail sales datasheet".
+
+--------------------------------------------------------------------------------
+3. COLUMN NAMES & FIRST 10 ROWS
+--------------------------------------------------------------------------------
+A) bigmart_dataset.csv
+Columns (12):
+  1. Item_Identifier
+  2. Item_Weight
+  3. Item_Fat_Content
+  4. Item_Visibility
+  5. Item_Type
+  6. Item_MRP
+  7. Outlet_Identifier
+  8. Outlet_Establishment_Year
+  9. Outlet_Size
+ 10. Outlet_Location_Type
+ 11. Outlet_Type
+ 12. Item_Outlet_Sales
+
+First 10 Rows:
+row | Item_Identifier | Item_Weight | Item_Fat_Content | Item_Visibility | Item_Type             | Item_MRP | Outlet_Identifier | Outlet_Establishment_Year | Outlet_Size | Outlet_Location_Type | Outlet_Type       | Item_Outlet_Sales
+  0 | FDA15           | 9.300       | Low Fat          | 0.016047        | Dairy                 | 249.8092 | OUT049            | 1999                      | Medium      | Tier 1               | Supermarket Type1 | 3735.1380
+  1 | DRC01           | 5.920       | Regular          | 0.019278        | Soft Drinks           | 48.2692  | OUT018            | 2009                      | Medium      | Tier 3               | Supermarket Type2 | 443.4228
+  2 | FDN15           | 17.500      | Low Fat          | 0.016760        | Meat                  | 141.6180 | OUT049            | 1999                      | Medium      | Tier 1               | Supermarket Type1 | 2097.2700
+  3 | FDX07           | 19.200      | Regular          | 0.000000        | Fruits and Vegetables | 182.0950 | OUT010            | 1998                      | NaN         | Tier 3               | Grocery Store     | 732.3800
+  4 | NCD19           | 8.930       | Low Fat          | 0.000000        | Household             | 53.8614  | OUT013            | 1987                      | High        | Tier 3               | Supermarket Type1 | 994.7052
+  5 | FDP36           | 10.395      | Regular          | 0.000000        | Baking Goods          | 51.4008  | OUT018            | 2009                      | Medium      | Tier 3               | Supermarket Type2 | 556.6088
+  6 | FDO10           | 13.650      | Regular          | 0.012741        | Snack Foods           | 57.6588  | OUT013            | 1987                      | High        | Tier 3               | Supermarket Type1 | 343.5528
+  7 | FDP10           | NaN         | Low Fat          | 0.127470        | Snack Foods           | 107.7622 | OUT027            | 1985                      | Medium      | Tier 3               | Supermarket Type3 | 4022.7636
+  8 | FDH17           | 16.200      | Regular          | 0.016687        | Frozen Foods          | 96.9726  | OUT045            | 2002                      | NaN         | Tier 2               | Supermarket Type1 | 1076.5986
+  9 | FDU28           | 19.200      | Regular         | 0.094450        | Frozen Foods          | 187.8214 | OUT017            | 2007                      | NaN         | Tier 2               | Supermarket Type1 | 4710.5350
+
+B) Retail_sales_dataset_(1).xlsx -> Sheet: "Retail sales datasheet"
+Columns (7):
+  1. Invoice
+  2. StockCode
+  3. Description
+  4. Quantity
+  5. Price
+  6. Customer ID
+  7. Country
+
+First 10 Rows:
+row | Invoice | StockCode | Description                         | Quantity | Price | Customer ID | Country
+  0 | 536365  | 85123     | WHITE HANGING HEART T-LIGHT HOLDER  | 6        | 2.55  | 17850       | United Kingdom
+  1 | 536365  | 71053     | WHITE METAL LANTERN                 | 6        | 3.39  | 17850       | United Kingdom
+  2 | 536365  | 84406     | CREAM CUPID HEARTS COAT HANGER      | 8        | 2.75  | 17850       | United Kingdom
+  3 | 536365  | 84029     | KNITTED UNION FLAG HOT WATER BOTTLE | 6        | 3.39  | 17850       | United Kingdom
+  4 | 536365  | 84029     | RED WOOLLY HOTTIE WHITE HEART.      | 6        | 3.39  | 17850       | United Kingdom
+  5 | 536365  | 22752     | SET 7 BABUSHKA NESTING BOXES        | 2        | 7.65  | 17850       | United Kingdom
+  6 | 536365  | 21730     | GLASS STAR FROSTED T-LIGHT HOLDER   | 6        | 4.25  | 17850       | United Kingdom
+  7 | 536366  | 22633     | HAND WARMER UNION JACK              | 6        | 1.85  | 17850       | United Kingdom
+  8 | 536370  | 22728     | ALARM CLOCK BAKELIKE PINK           | 24       | 3.75  | 12583       | France
+  9 | 536370  | 22727     | ALARM CLOCK BAKELIKE RED            | 24       | 3.75  | 12583       | France
+
+--------------------------------------------------------------------------------
+4. DATA TYPES, MISSING VALUES, DUPLICATES & QUALITY ANOMALIES
+--------------------------------------------------------------------------------
+A) bigmart_dataset.csv (8,523 rows x 12 columns)
+   - Data Types:
+       Item_Identifier            : string/object (1,559 unique IDs)
+       Item_Weight                : float64
+       Item_Fat_Content           : string/object (5 unique labels)
+       Item_Visibility            : float64
+       Item_Type                  : string/object (16 unique categories)
+       Item_MRP                   : float64
+       Outlet_Identifier          : string/object (10 unique outlets)
+       Outlet_Establishment_Year  : int64 (1985 to 2009)
+       Outlet_Size                : string/object (3 non-null labels + NaN)
+       Outlet_Location_Type       : string/object (Tier 1, Tier 2, Tier 3)
+       Outlet_Type                : string/object (4 types)
+       Item_Outlet_Sales          : float64
+   - Missing Values:
+       Item_Weight : 1,463 nulls (17.17%)
+         * 4 Item_Identifiers have 0 non-null weights anywhere in the dataset.
+         * Remaining items appear across outlets with consistent Item_Weight
+           (0 items have >1 distinct non-null weight).
+       Outlet_Size : 2,410 nulls (28.28%)
+         * All rows for outlets OUT010 (Grocery Store, Tier 3), OUT017
+           (Supermarket Type1, Tier 2), and OUT045 (Supermarket Type1, Tier 2)
+           have missing Outlet_Size.
+       All other 10 columns: 0 nulls.
+   - Duplicates:
+       Exact duplicate rows: 0
+       Duplicate (Item_Identifier, Outlet_Identifier) pairs: 0
+   - Quality Anomalies:
+       1) Item_Visibility == 0.0 in 526 rows (6.17%) — physically unrealistic
+          zero visibility values.
+       2) Item_Fat_Content inconsistency: "Low Fat" (5,089), "Regular" (2,889),
+          "LF" (316), "reg" (117), "low fat" (112).
+       3) Non-consumable items (Item_Identifier starting with "NC", 1,599 rows
+          covering Household, Health and Hygiene, Others) are labeled with
+          fat-content categories (Low Fat / LF / low fat).
+   - Numeric Ranges:
+       Item_MRP          : min 31.29, max 266.8884, mean 140.9928
+       Item_Outlet_Sales : min 33.29, max 13086.9648, mean 2181.2889, median 1794.3310
+
+B) Retail_sales_dataset_(1).xlsx ("Retail sales datasheet", 29 rows x 7 columns)
+   - Data Types:
+       Invoice     : int64 (5 unique invoices)
+       StockCode   : int64 (23 unique codes)
+       Description : string/object (27 unique descriptions)
+       Quantity    : int64 (range 1 to 96, sum = 346)
+       Price       : float64 (range 0.65 to 15.00, sum = 132.72)
+       Customer ID : int64 (4 unique customers)
+       Country     : string/object (Australia: 14, United Kingdom: 8,
+                     France: 5, Netherlands: 2)
+   - Missing Values: 0 across all 7 columns.
+   - Duplicates: 0 exact duplicate rows.
+   - Quality Anomalies:
+       1) Row 30 (Invoice 536403) has StockCode = 22867 with Description =
+          "POSTAGE" (Price = 15.0, Quantity = 1). Same StockCode 22867 is used
+          on Row 29 for "HAND WARMER BIRD DESIGN" (Price = 1.85). "POSTAGE" is
+          a shipping charge, not a product.
+       2) Multiple distinct products share numeric StockCodes (84029, 35004,
+          85014, 22867), likely because alphabetic suffixes were stripped.
+       3) Trailing/double spaces appear in Description strings (e.g.,
+          "ALARM CLOCK BAKELIKE RED ", "SET OF 3 COLOURED  FLYING DUCKS").
+       4) Sample size is extremely small (29 rows total across 5 invoices).
+
+--------------------------------------------------------------------------------
+5. DOMAIN ATTRIBUTE MAPPING (PRODUCTS, BRANDS, CATEGORIES, PRICES, QUANTITIES, SALES)
+--------------------------------------------------------------------------------
+Attribute          | bigmart_dataset.csv                | Retail_sales_dataset_(1).xlsx
+-------------------+------------------------------------+----------------------------------
+Product Name       | NOT AVAILABLE (only anonymized     | Description (26 giftware items +
+                   | Item_Identifier codes e.g. FDA15)  | 1 "POSTAGE" shipping row)
+Brand              | NOT AVAILABLE                      | NOT AVAILABLE
+Category           | Item_Type (16 FMCG categories) +   | NOT AVAILABLE
+                   | ID prefix (FD/DR/NC)               |
+Package Size / Wt  | Item_Weight (float, unit unlabeled,| No weight/size column; some names
+                   | 1,463 missing); no pack-count col  | embed counts (e.g. "SET OF 3",
+                   |                                    | "SET 7", "LARGE"/"SMALL")
+Actual Selling     | NOT AVAILABLE (only Item_MRP is    | Price (unit invoice price, range
+Price              | provided; MRP != Selling Price)    | 0.65-15.00; currency unlabeled)
+Quantity           | NOT AVAILABLE (Sales / MRP yields  | Quantity (integer, 1 to 96;
+                   | non-integer decimals)              | total = 346)
+Sales / Revenue    | Item_Outlet_Sales (direct column;  | NOT PRESENT as a column (must be
+                   | range 33.29 to 13086.9648)         | derived as Quantity * Price;
+                   |                                    | total = 951.87; 936.87 ex-POSTAGE)
+
+--------------------------------------------------------------------------------
+6. PRODUCT COMPARABILITY CHECK
+--------------------------------------------------------------------------------
+Result: NO COMPARABLE PRODUCTS FOUND.
+
+Reasons:
+1. No shared identifiers or product names: Big Mart only contains anonymized
+   SKU IDs (FDA15, DRC01, etc.) with zero product names or brands, whereas
+   the Excel sheet contains specific giftware/homeware text descriptions.
+2. Incompatible retail domains & product catalogs: Big Mart represents Indian
+   grocery/supermarket FMCG categories (Dairy, Snack Foods, Soft Drinks, Meat,
+   Fruits and Vegetables, etc.). The Excel sheet contains UK/international
+   wholesale giftware (t-light holders, alarm clocks, hot water bottles,
+   ornamental flying ducks, stickers, postage).
+3. Incompatible package sizes & units: Big Mart records Item_Weight without
+   pack counts or item names; the Excel file lacks any weight/package-size
+   column. Cross-dataset product comparison cannot respect the package-size
+   equality constraint.
+4. Geographic, currency, and identity mismatch: The Excel file is NOT a
+   Reliance Retail dataset and contains only 29 rows from UK, France,
+   Australia, and Netherlands.
+5. Price metric mismatch: Big Mart provides only MRP (no selling price), while
+   the Excel file provides only unit invoice Price (no MRP).
+
+--------------------------------------------------------------------------------
+7. ACTUAL SELLING PRICE AVAILABILITY
+--------------------------------------------------------------------------------
+- bigmart_dataset.csv:
+  Actual selling price is NOT AVAILABLE. Only Item_MRP (Maximum Retail Price)
+  exists. Per project rules, Item_MRP cannot be assumed equal to selling price.
+- Retail_sales_dataset_(1).xlsx:
+  "Price" reflects unit transaction price per invoice line (0.65 to 15.00),
+  serving as unit selling price on those invoices, though currency is not
+  explicitly stated in the sheet and no MRP/discount column exists.
+
+--------------------------------------------------------------------------------
+8. TARGET COLUMN FOR MACHINE LEARNING SALES PREDICTION
+--------------------------------------------------------------------------------
+- bigmart_dataset.csv:
+  Target column: Item_Outlet_Sales (continuous numeric revenue target, 8,523
+  non-null rows). Suitable for tabular regression once validated/preprocessed.
+- Retail_sales_dataset_(1).xlsx:
+  No pre-existing sales column exists (would require deriving Total_Sales =
+  Quantity * Price).
+  HOWEVER, this dataset is NOT viable for Machine Learning:
+  - Only 29 rows (28 excluding POSTAGE), 5 invoices, and 4 customers.
+  - Missing critical predictive features (no store/outlet features, no category,
+    no date/time, no MRP/cost/promotion, no customer demographics).
+- Cross-dataset unified ML:
+  NOT POSSIBLE with the current Excel file because there is no common schema,
+  no Reliance Retail data, and insufficient row count in the Excel file.
+
+--------------------------------------------------------------------------------
+9. APPLICABLE MACHINE LEARNING ALGORITHMS
+--------------------------------------------------------------------------------
+A) For bigmart_dataset.csv (Tabular Regression on Item_Outlet_Sales, N = 8,523):
+   Recommended after dataset validation and strict leakage-free preprocessing:
+   1. Linear / Regularized Baselines:
+      - Linear Regression, Ridge Regression, Lasso Regression (baseline check).
+   2. Decision Tree & Bagging Ensembles:
+      - Decision Tree Regressor (interpretable baseline)
+      - Random Forest Regressor (handles non-linear feature interactions well)
+   3. Gradient Boosting Ensembles (strongest candidates for tabular retail data):
+      - Gradient Boosting Regressor (scikit-learn)
+      - HistGradientBoostingRegressor (handles missing values natively)
+      - XGBoost Regressor / LightGBM Regressor / CatBoost Regressor (if
+        installed when ML phase begins)
+
+   Not Applicable for bigmart_dataset.csv:
+   - Time-series models (ARIMA, SARIMA, Prophet, LSTM): no date/timestamp column.
+   - Classification models: target Item_Outlet_Sales is continuous.
+
+   Note on Python environment observed:
+   - Currently installed: Python 3.15.2, pandas 3.1.1, numpy 2.5.5,
+     matplotlib 3.11.2. ML libraries (scikit-learn, xgboost, lightgbm, openpyxl)
+     are not yet installed.
+
+B) For Retail_sales_dataset_(1).xlsx:
+   - ML modeling is NOT valid on 29 rows. Only descriptive statistics / SQL or
+     pivot aggregations are meaningful unless replaced with an actual, full-scale
+     Reliance Retail dataset.
+
+--------------------------------------------------------------------------------
+10. BLOCKING GAPS & RECOMMENDATIONS BEFORE NEXT PHASE
+--------------------------------------------------------------------------------
+1. Wrong / Incomplete Second Dataset:
+   Retail_sales_dataset_(1).xlsx is a 29-row sample of UCI Online Retail
+   (UK/Europe/Australia giftware), NOT Reliance Retail data. To perform a valid
+   "Comparative Retail Sales Analysis and ML-Based Sales Prediction of Big Mart
+   and Reliance Retail", an actual Reliance Retail dataset (with product names/
+   SKUs, package sizes/weights, categories, actual selling prices / MRP,
+   quantities/sales, and sufficient row count) is required.
+2. Big Mart Selling Price Gap:
+   Big Mart contains Item_MRP only, not actual selling prices. Comparative
+   selling-price claims cannot be made from Big Mart alone without either
+   re-scoping that comparison to MRP vs. sales drivers or obtaining actual
+   Big Mart transaction/selling prices.
+3. Workspace File Placement:
+   Both datasets currently reside in conversation upload storage rather than
+   inside c:\Users\lenovo\Documents\retail mini project\data\raw\.
+================================================================================

@@ -1,0 +1,1002 @@
+[
+  {
+    "Item_Identifier": "FDI28",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 79.4302,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1743.06,
+    "predicted_sales": 1125.59,
+    "residual": 617.47
+  },
+  {
+    "Item_Identifier": "FDB12",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 103.2648,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2388.89,
+    "predicted_sales": 1696.23,
+    "residual": 692.66
+  },
+  {
+    "Item_Identifier": "FDX48",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 154.1656,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 617.86,
+    "predicted_sales": 335.9,
+    "residual": 281.96
+  },
+  {
+    "Item_Identifier": "FDA02",
+    "Item_Type": "Dairy",
+    "Item_MRP": 143.0786,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3178.53,
+    "predicted_sales": 2105.67,
+    "residual": 1072.86
+  },
+  {
+    "Item_Identifier": "DRK49",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 41.0138,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 771.66,
+    "predicted_sales": 684.49,
+    "residual": 87.17
+  },
+  {
+    "Item_Identifier": "FDB53",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 147.5392,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3877.62,
+    "predicted_sales": 2622.74,
+    "residual": 1254.88
+  },
+  {
+    "Item_Identifier": "FDF04",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 259.7304,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 3616.63,
+    "predicted_sales": 3917.91,
+    "residual": -301.28
+  },
+  {
+    "Item_Identifier": "NCT18",
+    "Item_Type": "Household",
+    "Item_MRP": 179.6976,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 5070.73,
+    "predicted_sales": 3090.31,
+    "residual": 1980.42
+  },
+  {
+    "Item_Identifier": "FDT25",
+    "Item_Type": "Canned",
+    "Item_MRP": 121.7072,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 367.52,
+    "predicted_sales": 2042.26,
+    "residual": -1674.74
+  },
+  {
+    "Item_Identifier": "FDF21",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 191.553,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 6641.36,
+    "predicted_sales": 3084.38,
+    "residual": 3556.98
+  },
+  {
+    "Item_Identifier": "FDM46",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 92.712,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 3635.27,
+    "predicted_sales": 2809.46,
+    "residual": 825.81
+  },
+  {
+    "Item_Identifier": "FDA13",
+    "Item_Type": "Canned",
+    "Item_MRP": 38.6506,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 759.01,
+    "predicted_sales": 627.83,
+    "residual": 131.18
+  },
+  {
+    "Item_Identifier": "FDN46",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 103.1332,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3281.06,
+    "predicted_sales": 1713.75,
+    "residual": 1567.31
+  },
+  {
+    "Item_Identifier": "FDX22",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 208.9928,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2103.93,
+    "predicted_sales": 3551.77,
+    "residual": -1447.84
+  },
+  {
+    "Item_Identifier": "NCL19",
+    "Item_Type": "Others",
+    "Item_MRP": 143.447,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2576.65,
+    "predicted_sales": 2253.18,
+    "residual": 323.47
+  },
+  {
+    "Item_Identifier": "DRK13",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 199.7084,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 3571.35,
+    "predicted_sales": 3108.2,
+    "residual": 463.15
+  },
+  {
+    "Item_Identifier": "FDG60",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 234.2616,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 4687.23,
+    "predicted_sales": 3882.13,
+    "residual": 805.1
+  },
+  {
+    "Item_Identifier": "DRM59",
+    "Item_Type": "Hard Drinks",
+    "Item_MRP": 153.8998,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2922.2,
+    "predicted_sales": 2379.32,
+    "residual": 542.88
+  },
+  {
+    "Item_Identifier": "DRM47",
+    "Item_Type": "Hard Drinks",
+    "Item_MRP": 189.1846,
+    "Outlet_Identifier": "OUT010",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 382.17,
+    "predicted_sales": 514.14,
+    "residual": -131.97
+  },
+  {
+    "Item_Identifier": "DRF01",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 147.4102,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2478.77,
+    "predicted_sales": 2325.66,
+    "residual": 153.11
+  },
+  {
+    "Item_Identifier": "FDM33",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 218.5798,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 4407.6,
+    "predicted_sales": 3293.84,
+    "residual": 1113.76
+  },
+  {
+    "Item_Identifier": "FDL12",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 59.522,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 299.61,
+    "predicted_sales": 193.94,
+    "residual": 105.67
+  },
+  {
+    "Item_Identifier": "FDT34",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 104.4964,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2419.52,
+    "predicted_sales": 1587.45,
+    "residual": 832.07
+  },
+  {
+    "Item_Identifier": "FDO32",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 45.806,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1165.15,
+    "predicted_sales": 793.79,
+    "residual": 371.36
+  },
+  {
+    "Item_Identifier": "FDS36",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 110.557,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3845.0,
+    "predicted_sales": 1811.25,
+    "residual": 2033.75
+  },
+  {
+    "Item_Identifier": "DRF36",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 189.0846,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 5350.37,
+    "predicted_sales": 2911.47,
+    "residual": 2438.9
+  },
+  {
+    "Item_Identifier": "FDA44",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 54.593,
+    "Outlet_Identifier": "OUT010",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 56.59,
+    "predicted_sales": 208.1,
+    "residual": -151.51
+  },
+  {
+    "Item_Identifier": "FDS32",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 140.5838,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2669.19,
+    "predicted_sales": 2071.26,
+    "residual": 597.93
+  },
+  {
+    "Item_Identifier": "FDA39",
+    "Item_Type": "Meat",
+    "Item_MRP": 39.9822,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 78.56,
+    "predicted_sales": 522.77,
+    "residual": -444.21
+  },
+  {
+    "Item_Identifier": "FDJ38",
+    "Item_Type": "Canned",
+    "Item_MRP": 188.753,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 7590.12,
+    "predicted_sales": 3161.85,
+    "residual": 4428.27
+  },
+  {
+    "Item_Identifier": "FDI12",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 88.8856,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 439.43,
+    "predicted_sales": 1354.64,
+    "residual": -915.21
+  },
+  {
+    "Item_Identifier": "FDK20",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 120.5072,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 2695.16,
+    "predicted_sales": 3470.02,
+    "residual": -774.86
+  },
+  {
+    "Item_Identifier": "FDO25",
+    "Item_Type": "Canned",
+    "Item_MRP": 210.527,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 6291.81,
+    "predicted_sales": 3479.68,
+    "residual": 2812.13
+  },
+  {
+    "Item_Identifier": "FDM28",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 177.966,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3415.55,
+    "predicted_sales": 2774.99,
+    "residual": 640.56
+  },
+  {
+    "Item_Identifier": "FDA36",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 183.6924,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 555.28,
+    "predicted_sales": 644.84,
+    "residual": -89.56
+  },
+  {
+    "Item_Identifier": "DRM49",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 43.0086,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 490.69,
+    "predicted_sales": 732.56,
+    "residual": -241.87
+  },
+  {
+    "Item_Identifier": "NCI31",
+    "Item_Type": "Others",
+    "Item_MRP": 36.819,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 769.0,
+    "predicted_sales": 618.14,
+    "residual": 150.86
+  },
+  {
+    "Item_Identifier": "FDW31",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 197.9742,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 995.37,
+    "predicted_sales": 3000.85,
+    "residual": -2005.48
+  },
+  {
+    "Item_Identifier": "FDI46",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 251.9724,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3523.41,
+    "predicted_sales": 3995.71,
+    "residual": -472.3
+  },
+  {
+    "Item_Identifier": "NCZ29",
+    "Item_Type": "Health and Hygiene",
+    "Item_MRP": 125.2362,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1384.2,
+    "predicted_sales": 2069.59,
+    "residual": -685.39
+  },
+  {
+    "Item_Identifier": "DRG51",
+    "Item_Type": "Dairy",
+    "Item_MRP": 165.3526,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3453.5,
+    "predicted_sales": 2750.12,
+    "residual": 703.38
+  },
+  {
+    "Item_Identifier": "FDV39",
+    "Item_Type": "Meat",
+    "Item_MRP": 199.3426,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2372.91,
+    "predicted_sales": 3153.78,
+    "residual": -780.87
+  },
+  {
+    "Item_Identifier": "NCY18",
+    "Item_Type": "Household",
+    "Item_MRP": 173.6054,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2626.58,
+    "predicted_sales": 2941.18,
+    "residual": -314.6
+  },
+  {
+    "Item_Identifier": "FDT59",
+    "Item_Type": "Breads",
+    "Item_MRP": 228.5668,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 3225.14,
+    "predicted_sales": 6480.06,
+    "residual": -3254.92
+  },
+  {
+    "Item_Identifier": "FDC33",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 196.9768,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2759.08,
+    "predicted_sales": 3184.24,
+    "residual": -425.16
+  },
+  {
+    "Item_Identifier": "FDB29",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 114.7176,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2404.87,
+    "predicted_sales": 1929.17,
+    "residual": 475.7
+  },
+  {
+    "Item_Identifier": "FDW56",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 190.8162,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2693.83,
+    "predicted_sales": 3236.42,
+    "residual": -542.59
+  },
+  {
+    "Item_Identifier": "NCW29",
+    "Item_Type": "Health and Hygiene",
+    "Item_MRP": 130.031,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 129.83,
+    "predicted_sales": 307.8,
+    "residual": -177.97
+  },
+  {
+    "Item_Identifier": "FDK28",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 259.2646,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 9275.93,
+    "predicted_sales": 4061.16,
+    "residual": 5214.77
+  },
+  {
+    "Item_Identifier": "FDL10",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 100.1042,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1289.65,
+    "predicted_sales": 1706.01,
+    "residual": -416.36
+  },
+  {
+    "Item_Identifier": "NCT41",
+    "Item_Type": "Health and Hygiene",
+    "Item_MRP": 150.6024,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2428.84,
+    "predicted_sales": 2394.06,
+    "residual": 34.78
+  },
+  {
+    "Item_Identifier": "NCJ30",
+    "Item_Type": "Household",
+    "Item_MRP": 168.379,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1188.45,
+    "predicted_sales": 2753.72,
+    "residual": -1565.27
+  },
+  {
+    "Item_Identifier": "FDS09",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 49.8008,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 759.01,
+    "predicted_sales": 744.73,
+    "residual": 14.28
+  },
+  {
+    "Item_Identifier": "NCR05",
+    "Item_Type": "Health and Hygiene",
+    "Item_MRP": 199.5084,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3372.94,
+    "predicted_sales": 3164.18,
+    "residual": 208.76
+  },
+  {
+    "Item_Identifier": "FDA50",
+    "Item_Type": "Dairy",
+    "Item_MRP": 95.441,
+    "Outlet_Identifier": "OUT010",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 193.08,
+    "predicted_sales": 216.43,
+    "residual": -23.35
+  },
+  {
+    "Item_Identifier": "FDG16",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 215.0192,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 1078.6,
+    "predicted_sales": 566.72,
+    "residual": 511.88
+  },
+  {
+    "Item_Identifier": "FDP24",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 119.5756,
+    "Outlet_Identifier": "OUT010",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 121.18,
+    "predicted_sales": 286.4,
+    "residual": -165.22
+  },
+  {
+    "Item_Identifier": "FDL21",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 39.348,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 719.06,
+    "predicted_sales": 698.26,
+    "residual": 20.8
+  },
+  {
+    "Item_Identifier": "NCL42",
+    "Item_Type": "Household",
+    "Item_MRP": 246.7144,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 6615.39,
+    "predicted_sales": 3976.44,
+    "residual": 2638.95
+  },
+  {
+    "Item_Identifier": "FDR27",
+    "Item_Type": "Meat",
+    "Item_MRP": 133.4942,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1457.44,
+    "predicted_sales": 2061.38,
+    "residual": -603.94
+  },
+  {
+    "Item_Identifier": "FDY16",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 183.6266,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1844.27,
+    "predicted_sales": 3007.24,
+    "residual": -1162.97
+  },
+  {
+    "Item_Identifier": "NCU06",
+    "Item_Type": "Household",
+    "Item_MRP": 230.901,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 4364.32,
+    "predicted_sales": 4134.5,
+    "residual": 229.82
+  },
+  {
+    "Item_Identifier": "FDQ44",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 120.0756,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2302.34,
+    "predicted_sales": 2081.67,
+    "residual": 220.67
+  },
+  {
+    "Item_Identifier": "FDB12",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 102.0648,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1038.65,
+    "predicted_sales": 1697.54,
+    "residual": -658.89
+  },
+  {
+    "Item_Identifier": "FDK34",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 236.3564,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2145.21,
+    "predicted_sales": 3744.58,
+    "residual": -1599.37
+  },
+  {
+    "Item_Identifier": "FDA44",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 56.793,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 848.9,
+    "predicted_sales": 871.43,
+    "residual": -22.53
+  },
+  {
+    "Item_Identifier": "FDO13",
+    "Item_Type": "Breakfast",
+    "Item_MRP": 165.3526,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1151.17,
+    "predicted_sales": 2524.52,
+    "residual": -1373.35
+  },
+  {
+    "Item_Identifier": "FDG53",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 138.718,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1398.18,
+    "predicted_sales": 2077.18,
+    "residual": -679.0
+  },
+  {
+    "Item_Identifier": "FDK03",
+    "Item_Type": "Dairy",
+    "Item_MRP": 255.5356,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 9664.75,
+    "predicted_sales": 4036.36,
+    "residual": 5628.39
+  },
+  {
+    "Item_Identifier": "FDG08",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 170.6764,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3435.53,
+    "predicted_sales": 2828.95,
+    "residual": 606.58
+  },
+  {
+    "Item_Identifier": "FDM15",
+    "Item_Type": "Meat",
+    "Item_MRP": 152.6366,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 1662.5,
+    "predicted_sales": 2480.45,
+    "residual": -817.95
+  },
+  {
+    "Item_Identifier": "DRJ39",
+    "Item_Type": "Dairy",
+    "Item_MRP": 219.3482,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 8323.83,
+    "predicted_sales": 3272.27,
+    "residual": 5051.56
+  },
+  {
+    "Item_Identifier": "FDY51",
+    "Item_Type": "Meat",
+    "Item_MRP": 221.7798,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3085.32,
+    "predicted_sales": 3558.26,
+    "residual": -472.94
+  },
+  {
+    "Item_Identifier": "FDN33",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 93.0436,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 2363.59,
+    "predicted_sales": 2809.78,
+    "residual": -446.19
+  },
+  {
+    "Item_Identifier": "FDK20",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 122.0072,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 1470.09,
+    "predicted_sales": 1884.91,
+    "residual": -414.82
+  },
+  {
+    "Item_Identifier": "FDV01",
+    "Item_Type": "Canned",
+    "Item_MRP": 155.1314,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 155.13,
+    "predicted_sales": 281.0,
+    "residual": -125.87
+  },
+  {
+    "Item_Identifier": "FDV47",
+    "Item_Type": "Breads",
+    "Item_MRP": 84.9566,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 1014.68,
+    "predicted_sales": 1370.35,
+    "residual": -355.67
+  },
+  {
+    "Item_Identifier": "FDS59",
+    "Item_Type": "Breads",
+    "Item_MRP": 109.057,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 1428.14,
+    "predicted_sales": 1476.04,
+    "residual": -47.9
+  },
+  {
+    "Item_Identifier": "FDX19",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 232.6958,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 5375.0,
+    "predicted_sales": 3599.12,
+    "residual": 1775.88
+  },
+  {
+    "Item_Identifier": "FDN23",
+    "Item_Type": "Breads",
+    "Item_MRP": 145.7444,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3193.18,
+    "predicted_sales": 2452.36,
+    "residual": 740.82
+  },
+  {
+    "Item_Identifier": "NCJ43",
+    "Item_Type": "Household",
+    "Item_MRP": 174.0396,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2093.28,
+    "predicted_sales": 2795.72,
+    "residual": -702.44
+  },
+  {
+    "Item_Identifier": "NCZ42",
+    "Item_Type": "Household",
+    "Item_MRP": 235.5248,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 4740.5,
+    "predicted_sales": 3981.14,
+    "residual": 759.36
+  },
+  {
+    "Item_Identifier": "NCO30",
+    "Item_Type": "Household",
+    "Item_MRP": 183.2608,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2940.17,
+    "predicted_sales": 3058.13,
+    "residual": -117.96
+  },
+  {
+    "Item_Identifier": "FDX09",
+    "Item_Type": "Snack Foods",
+    "Item_MRP": 175.437,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3175.87,
+    "predicted_sales": 3007.56,
+    "residual": 168.31
+  },
+  {
+    "Item_Identifier": "FDZ59",
+    "Item_Type": "Baking Goods",
+    "Item_MRP": 165.65,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 665.8,
+    "predicted_sales": 395.31,
+    "residual": 270.49
+  },
+  {
+    "Item_Identifier": "NCZ30",
+    "Item_Type": "Household",
+    "Item_MRP": 119.1098,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 964.08,
+    "predicted_sales": 2016.0,
+    "residual": -1051.92
+  },
+  {
+    "Item_Identifier": "NCO29",
+    "Item_Type": "Health and Hygiene",
+    "Item_MRP": 166.3526,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 986.72,
+    "predicted_sales": 2890.04,
+    "residual": -1903.32
+  },
+  {
+    "Item_Identifier": "NCP42",
+    "Item_Type": "Household",
+    "Item_MRP": 194.2478,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2324.97,
+    "predicted_sales": 3093.3,
+    "residual": -768.33
+  },
+  {
+    "Item_Identifier": "FDZ15",
+    "Item_Type": "Dairy",
+    "Item_MRP": 117.5782,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 2741.1,
+    "predicted_sales": 2804.63,
+    "residual": -63.53
+  },
+  {
+    "Item_Identifier": "DRG49",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 242.8486,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 3420.88,
+    "predicted_sales": 6054.11,
+    "residual": -2633.23
+  },
+  {
+    "Item_Identifier": "FDU11",
+    "Item_Type": "Breads",
+    "Item_MRP": 122.0098,
+    "Outlet_Identifier": "OUT018",
+    "Outlet_Type": "Supermarket Type2",
+    "actual_sales": 2048.67,
+    "predicted_sales": 2022.73,
+    "residual": 25.94
+  },
+  {
+    "Item_Identifier": "DRJ13",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 159.0578,
+    "Outlet_Identifier": "OUT045",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2085.95,
+    "predicted_sales": 2546.39,
+    "residual": -460.44
+  },
+  {
+    "Item_Identifier": "DRJ51",
+    "Item_Type": "Dairy",
+    "Item_MRP": 231.1668,
+    "Outlet_Identifier": "OUT017",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 7602.1,
+    "predicted_sales": 3495.04,
+    "residual": 4107.06
+  },
+  {
+    "Item_Identifier": "FDW38",
+    "Item_Type": "Dairy",
+    "Item_MRP": 55.9298,
+    "Outlet_Identifier": "OUT019",
+    "Outlet_Type": "Grocery Store",
+    "actual_sales": 107.86,
+    "predicted_sales": 190.3,
+    "residual": -82.44
+  },
+  {
+    "Item_Identifier": "FDX20",
+    "Item_Type": "Fruits and Vegetables",
+    "Item_MRP": 228.372,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 4527.44,
+    "predicted_sales": 3765.64,
+    "residual": 761.8
+  },
+  {
+    "Item_Identifier": "FDS52",
+    "Item_Type": "Frozen Foods",
+    "Item_MRP": 102.1016,
+    "Outlet_Identifier": "OUT027",
+    "Outlet_Type": "Supermarket Type3",
+    "actual_sales": 3542.06,
+    "predicted_sales": 2588.27,
+    "residual": 953.79
+  },
+  {
+    "Item_Identifier": "DRE37",
+    "Item_Type": "Soft Drinks",
+    "Item_MRP": 189.9872,
+    "Outlet_Identifier": "OUT046",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 1323.61,
+    "predicted_sales": 3137.56,
+    "residual": -1813.95
+  },
+  {
+    "Item_Identifier": "NCH55",
+    "Item_Type": "Household",
+    "Item_MRP": 125.602,
+    "Outlet_Identifier": "OUT049",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 3036.05,
+    "predicted_sales": 2024.98,
+    "residual": 1011.07
+  },
+  {
+    "Item_Identifier": "DRH15",
+    "Item_Type": "Dairy",
+    "Item_MRP": 45.9428,
+    "Outlet_Identifier": "OUT013",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 790.97,
+    "predicted_sales": 783.75,
+    "residual": 7.22
+  },
+  {
+    "Item_Identifier": "NCU18",
+    "Item_Type": "Household",
+    "Item_MRP": 140.2496,
+    "Outlet_Identifier": "OUT035",
+    "Outlet_Type": "Supermarket Type1",
+    "actual_sales": 2681.84,
+    "predicted_sales": 2056.85,
+    "residual": 624.99
+  }
+]

@@ -1,0 +1,242 @@
+{
+  "dataset_name": "bigmart_dataset.csv",
+  "validation": {
+    "row_count": 8523,
+    "column_count": 12,
+    "exact_duplicate_rows": 0,
+    "duplicate_item_outlet_pairs": 0,
+    "negative_mrp_count": 0,
+    "negative_sales_count": 0,
+    "negative_visibility_count": 0,
+    "zero_visibility_count": 526,
+    "missing_values_before_cleaning": {
+      "Item_Weight": 1463,
+      "Outlet_Size": 2410
+    },
+    "schema_valid": true
+  },
+  "summary_metrics": {
+    "total_records": 8523,
+    "unique_products": 1559,
+    "unique_outlets": 10,
+    "unique_categories": 16,
+    "total_sales_revenue": 18591125.41,
+    "mean_sales": 2181.29,
+    "median_sales": 1794.33,
+    "std_sales": 1706.5,
+    "min_sales": 33.29,
+    "max_sales": 13086.96,
+    "mean_mrp": 140.99,
+    "min_mrp": 31.29,
+    "max_mrp": 266.89,
+    "verified_selling_prices_available": false
+  },
+  "correlations_with_sales": {
+    "Item_Weight": 0.0141,
+    "Item_Visibility": -0.1286,
+    "Item_MRP": 0.5676,
+    "Outlet_Establishment_Year": -0.0491,
+    "Outlet_Age": 0.0491
+  },
+  "sales_by_outlet_type": [
+    {
+      "Outlet_Type": "Grocery Store",
+      "count": 1083,
+      "mean": 339.83,
+      "median": 257.0,
+      "sum": 368034.27
+    },
+    {
+      "Outlet_Type": "Supermarket Type1",
+      "count": 5577,
+      "mean": 2316.18,
+      "median": 1990.74,
+      "sum": 12917342.26
+    },
+    {
+      "Outlet_Type": "Supermarket Type2",
+      "count": 928,
+      "mean": 1995.5,
+      "median": 1655.18,
+      "sum": 1851822.83
+    },
+    {
+      "Outlet_Type": "Supermarket Type3",
+      "count": 935,
+      "mean": 3694.04,
+      "median": 3364.95,
+      "sum": 3453926.05
+    }
+  ],
+  "sales_by_item_type": [
+    {
+      "Item_Type": "Starchy Foods",
+      "count": 148,
+      "mean": 2374.33,
+      "median": 1968.1,
+      "sum": 351401.25
+    },
+    {
+      "Item_Type": "Seafood",
+      "count": 64,
+      "mean": 2326.07,
+      "median": 2055.32,
+      "sum": 148868.22
+    },
+    {
+      "Item_Type": "Fruits and Vegetables",
+      "count": 1232,
+      "mean": 2289.01,
+      "median": 1830.95,
+      "sum": 2820059.82
+    },
+    {
+      "Item_Type": "Snack Foods",
+      "count": 1200,
+      "mean": 2277.32,
+      "median": 1944.14,
+      "sum": 2732786.09
+    },
+    {
+      "Item_Type": "Household",
+      "count": 910,
+      "mean": 2258.78,
+      "median": 1981.42,
+      "sum": 2055493.71
+    },
+    {
+      "Item_Type": "Dairy",
+      "count": 682,
+      "mean": 2232.54,
+      "median": 1650.85,
+      "sum": 1522594.05
+    },
+    {
+      "Item_Type": "Canned",
+      "count": 649,
+      "mean": 2225.19,
+      "median": 1860.25,
+      "sum": 1444151.49
+    },
+    {
+      "Item_Type": "Breads",
+      "count": 251,
+      "mean": 2204.13,
+      "median": 1860.25,
+      "sum": 553237.19
+    },
+    {
+      "Item_Type": "Meat",
+      "count": 425,
+      "mean": 2158.98,
+      "median": 1829.62,
+      "sum": 917565.61
+    },
+    {
+      "Item_Type": "Hard Drinks",
+      "count": 214,
+      "mean": 2139.22,
+      "median": 1816.64,
+      "sum": 457793.43
+    },
+    {
+      "Item_Type": "Frozen Foods",
+      "count": 856,
+      "mean": 2132.87,
+      "median": 1687.14,
+      "sum": 1825734.79
+    },
+    {
+      "Item_Type": "Breakfast",
+      "count": 110,
+      "mean": 2111.81,
+      "median": 1554.64,
+      "sum": 232298.95
+    },
+    {
+      "Item_Type": "Health and Hygiene",
+      "count": 520,
+      "mean": 2010.0,
+      "median": 1669.49,
+      "sum": 1045200.14
+    },
+    {
+      "Item_Type": "Soft Drinks",
+      "count": 445,
+      "mean": 2006.51,
+      "median": 1518.02,
+      "sum": 892897.72
+    },
+    {
+      "Item_Type": "Baking Goods",
+      "count": 648,
+      "mean": 1952.97,
+      "median": 1577.95,
+      "sum": 1265525.34
+    },
+    {
+      "Item_Type": "Others",
+      "count": 169,
+      "mean": 1926.14,
+      "median": 1713.77,
+      "sum": 325517.61
+    }
+  ],
+  "sales_by_location_type": [
+    {
+      "Outlet_Location_Type": "Tier 1",
+      "count": 2388,
+      "mean": 1876.91,
+      "median": 1487.4,
+      "sum": 4482059.07
+    },
+    {
+      "Outlet_Location_Type": "Tier 2",
+      "count": 2785,
+      "mean": 2323.99,
+      "median": 2004.06,
+      "sum": 6472313.71
+    },
+    {
+      "Outlet_Location_Type": "Tier 3",
+      "count": 3350,
+      "mean": 2279.63,
+      "median": 1812.31,
+      "sum": 7636752.63
+    }
+  ],
+  "sales_by_broad_category": [
+    {
+      "Item_Category_Broad": "Drinks",
+      "count": 799,
+      "mean": 1997.33,
+      "median": 1496.72,
+      "sum": 1595869.34
+    },
+    {
+      "Item_Category_Broad": "Food",
+      "count": 6125,
+      "mean": 2215.35,
+      "median": 1810.98,
+      "sum": 13569044.61
+    },
+    {
+      "Item_Category_Broad": "Non-Consumable",
+      "count": 1599,
+      "mean": 2142.72,
+      "median": 1874.89,
+      "sum": 3426211.46
+    }
+  ],
+  "fat_content_distribution_clean": {
+    "Low Fat": 3918,
+    "Regular": 3006,
+    "Non-Edible": 1599
+  },
+  "plots_generated": [
+    "C:/Users/lenovo/Documents/retail mini project/data/processed/eda_plots/sales_distribution.png",
+    "C:/Users/lenovo/Documents/retail mini project/data/processed/eda_plots/sales_by_outlet_type.png",
+    "C:/Users/lenovo/Documents/retail mini project/data/processed/eda_plots/sales_by_item_type.png",
+    "C:/Users/lenovo/Documents/retail mini project/data/processed/eda_plots/mrp_vs_sales_scatter.png"
+  ]
+}
