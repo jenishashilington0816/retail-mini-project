@@ -1,0 +1,117 @@
+table Grocery_Prices
+	lineageTag: fa203d18-5ce6-4da8-acdb-73fd4456d437
+
+	column Category
+		dataType: string
+		lineageTag: 04589615-10c7-436b-87a8-6b7aca3601e5
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: 1efbdad9-ff3b-4e58-9d3b-0af7338a7315
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_Name
+		dataType: string
+		lineageTag: 6ec7aa35-8c84-4ad4-9a87-7912f8feaa3d
+		summarizeBy: none
+		sourceColumn: Product_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pack_Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: aefa9a51-2c7e-4733-9331-a963f74d933e
+		summarizeBy: sum
+		sourceColumn: Pack_Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pack_Unit
+		dataType: string
+		lineageTag: ee774d7c-706f-48cf-85fe-4bcb424ac322
+		summarizeBy: none
+		sourceColumn: Pack_Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Listed_Price_INR
+		dataType: int64
+		formatString: 0
+		lineageTag: 42099b60-ad73-4dc1-86db-7d1c9b9bc8fa
+		summarizeBy: sum
+		sourceColumn: Listed_Price_INR
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reference_Price_INR
+		dataType: int64
+		formatString: 0
+		lineageTag: b6e5a47f-0c40-4499-a37a-3e33d261aa95
+		summarizeBy: sum
+		sourceColumn: Reference_Price_INR
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount_Pct
+		dataType: double
+		lineageTag: 6b840d9d-dfab-4768-8bbc-69296dde7839
+		summarizeBy: sum
+		sourceColumn: Discount_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Retrieved_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5b2e3679-b3e5-4e93-9203-85e98457c68b
+		summarizeBy: none
+		sourceColumn: Retrieved_Date
+
+		variation Variation
+			isDefault
+			relationship: a2f4922f-f692-483c-8261-197515f3c27f
+			defaultHierarchy: LocalDateTable_53d5a643-184c-4b14-90a4-ce0980c0f77c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Delivery_Location
+		dataType: string
+		lineageTag: 1e49ee6e-074a-4df7-9a41-94604b31aaff
+		summarizeBy: none
+		sourceColumn: Delivery_Location
+
+		annotation SummarizationSetBy = Automatic
+
+	column Source_URL
+		dataType: string
+		lineageTag: 82fe126e-458f-400e-95e6-67ea9349f2e3
+		summarizeBy: none
+		sourceColumn: Source_URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Grocery_Prices = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(ProjectRootPath, "\") & "\data\raw\reliance_retail_dataset.xlsx"), null, true),
+				    Grocery_Prices_Sheet = Source{[Item="Grocery_Prices",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Grocery_Prices_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Category", type text}, {"Brand", type text}, {"Product_Name", type text}, {"Pack_Quantity", Int64.Type}, {"Pack_Unit", type text}, {"Listed_Price_INR", Int64.Type}, {"Reference_Price_INR", Int64.Type}, {"Discount_Pct", type number}, {"Retrieved_Date", type date}, {"Delivery_Location", type text}, {"Source_URL", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Exception
+

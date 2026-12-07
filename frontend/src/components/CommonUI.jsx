@@ -11,6 +11,40 @@ export function formatCurrency(value, fallback = "Data not available") {
   })}`;
 }
 
+export function formatCompactCurrency(value, fallback = "Data not available") {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return fallback;
+  }
+  const num = Number(value);
+  if (Math.abs(num) >= 1e7) {
+    return `₹${(num / 1e7).toFixed(2)} Cr`;
+  }
+  if (Math.abs(num) >= 1e5) {
+    return `₹${(num / 1e5).toFixed(2)} L`;
+  }
+  return formatCurrency(num, fallback);
+}
+
+export function formatAxisCurrency(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) {
+    return "";
+  }
+  const num = Number(value);
+  if (num === 0) return "₹0";
+  const abs = Math.abs(num);
+  const sign = num < 0 ? "-" : "";
+  if (abs >= 1e7) {
+    return `${sign}₹${(abs / 1e7).toFixed(1).replace(/\.0$/, "")}Cr`;
+  }
+  if (abs >= 1e5) {
+    return `${sign}₹${(abs / 1e5).toFixed(1).replace(/\.0$/, "")}L`;
+  }
+  if (abs >= 1e3) {
+    return `${sign}₹${(abs / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
+  }
+  return `${sign}₹${Math.round(abs)}`;
+}
+
 export function formatNumber(value, fallback = "Data not available") {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
     return fallback;
@@ -18,7 +52,15 @@ export function formatNumber(value, fallback = "Data not available") {
   return Number(value).toLocaleString("en-IN");
 }
 
-export function KpiCard({ title, value, subtitle, icon: Icon, tone = "navy" }) {
+export function KpiCard({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  tone = "navy",
+  valueClassName = "",
+  valueTooltip = "",
+}) {
   const toneClasses = {
     navy: "border-navy-700/20 bg-white dark:bg-slate-900 dark:border-slate-800",
     green: "border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900",
@@ -32,20 +74,47 @@ export function KpiCard({ title, value, subtitle, icon: Icon, tone = "navy" }) {
     amber: "bg-amber-100 text-amber-700 dark:bg-amber-900/60 dark:text-amber-300",
   };
 
+  const strLen = value !== null && value !== undefined ? String(value).length : 0;
+  const autoSizeClass =
+    strLen <= 10
+      ? "whitespace-nowrap text-lg xl:text-xl"
+      : strLen > 12
+      ? "whitespace-normal break-words text-lg xl:text-xl"
+      : "whitespace-normal break-words text-xl xl:text-2xl";
+  const nativeTitle =
+    valueTooltip ||
+    (typeof value === "string" || typeof value === "number" ? String(value) : undefined);
+
   return (
     <div
       className={`rounded-xl border p-5 shadow-sm transition-all hover:shadow-md ${toneClasses[tone] || toneClasses.navy}`}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {title}
           </p>
-          <p className="mt-2 truncate text-2xl font-bold text-slate-900 dark:text-white">
-            {value}
-          </p>
+          <div className="group relative mt-2 inline-block max-w-full">
+            <p
+              title={nativeTitle}
+              tabIndex={valueTooltip ? 0 : undefined}
+              className={`font-bold leading-snug text-slate-900 dark:text-white ${
+                valueClassName || autoSizeClass
+              } ${valueTooltip ? "cursor-help underline decoration-dotted decoration-slate-400 underline-offset-4" : ""}`}
+            >
+              {value}
+            </p>
+            {valueTooltip && (
+              <div
+                role="tooltip"
+                className="pointer-events-none absolute left-0 top-full z-20 mt-1.5 w-max max-w-[240px] rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 dark:border-slate-600 dark:bg-slate-800"
+              >
+                {valueTooltip}
+              </div>
+            )}
+          </div>
           {subtitle && (
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{subtitle}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{subtitle}</p>
           )}
         </div>
         {Icon && (

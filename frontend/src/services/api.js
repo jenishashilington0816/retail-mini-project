@@ -1,7 +1,13 @@
 import axios from "axios";
 
+const isViteServed =
+  typeof window !== "undefined" &&
+  ["5173", "4173"].includes(window.location.port);
+
+const envApiBase = (import.meta.env.VITE_API_BASE_URL || "").trim();
+
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+  envApiBase || (isViteServed ? "" : "http://127.0.0.1:8000");
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -13,6 +19,9 @@ export function extractApiError(error) {
     return typeof error.response.data.detail === "string"
       ? error.response.data.detail
       : JSON.stringify(error.response.data.detail);
+  }
+  if (!error?.response && error?.request) {
+    return "Cannot reach the FastAPI backend (http://127.0.0.1:8000). Ensure the backend server is running and retry.";
   }
   if (error?.message) {
     return error.message;
@@ -129,6 +138,20 @@ export function getTemplateDownloadUrl() {
 
 export function getCleanedDatasetDownloadUrl() {
   return `${API_BASE_URL}/api/datasets/cleaned/download`;
+}
+
+export function getPbixDownloadUrl() {
+  return `${API_BASE_URL}/api/powerbi/pbix/download`;
+}
+
+export async function fetchPowerBIStatus() {
+  const { data } = await apiClient.get("/api/powerbi/status");
+  return data;
+}
+
+export async function fetchRelianceOverview() {
+  const { data } = await apiClient.get("/api/powerbi/reliance");
+  return data;
 }
 
 export async function downloadReportExport(reportType, format = "csv") {

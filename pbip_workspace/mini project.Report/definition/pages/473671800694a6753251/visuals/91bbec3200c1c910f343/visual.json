@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "91bbec3200c1c910f343",
+  "position": {
+    "x": 985,
+    "y": 626,
+    "z": 3006,
+    "height": 265,
+    "width": 450,
+    "tabOrder": 3006
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Retail_Financials"
+                    }
+                  },
+                  "Property": "Fiscal_Year"
+                }
+              },
+              "queryRef": "Retail_Financials.Fiscal_Year",
+              "nativeQueryRef": "Fiscal_Year",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Retail_Financials"
+                        }
+                      },
+                      "Property": "Stores"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Retail_Financials.Stores)",
+              "nativeQueryRef": "Stores"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "Retail_Financials"
+                      }
+                    },
+                    "Property": "Stores"
+                  }
+                },
+                "Function": 0
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Reliance Store Network Expansion (FY24–FY26)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

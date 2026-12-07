@@ -1,0 +1,204 @@
+table BigMart
+	lineageTag: 6c456179-dc79-495f-bb9c-5bfdb56ed0d7
+
+	measure 'Total Sales' = SUM(BigMart[Item_Outlet_Sales])
+		lineageTag: dda4303e-cef6-4dc5-ae87-827493e680b5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Sales' = AVERAGE(BigMart[Item_Outlet_Sales])
+		lineageTag: dfa46c89-dd1d-49ab-b1ee-29438d61f683
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Products' = DISTINCTCOUNT(BigMart[Item_Identifier])
+		formatString: 0
+		lineageTag: 36b200f2-4d96-4251-80d3-8348b496fdda
+
+	measure 'Total Outlets' = DISTINCTCOUNT(BigMart[Outlet_Identifier])
+		formatString: 0
+		lineageTag: d88ec391-ffbd-4427-b260-4afc7ab30481
+
+	measure 'Total Records' = COUNTROWS(BigMart)
+		formatString: 0
+		lineageTag: a9488600-c635-456b-8725-0ef222631848
+
+	measure 'Latest Gross Revenue' =
+			
+			CALCULATE(
+			    SUM(Retail_Financials[Gross_Revenue_INR_Crore]),
+			    Retail_Financials[Fiscal_Year] = "2025-26"
+			)
+		formatString: 0
+		lineageTag: fd790f16-f046-4f3b-9af1-cd88984227b1
+
+	measure 'Latest EBITDA' =
+			
+			CALCULATE(
+			    SUM(Retail_Financials[EBITDA_INR_Crore]),
+			    Retail_Financials[Fiscal_Year] = "2025-26"
+			)
+		formatString: 0
+		lineageTag: 10c6553d-5f30-4798-998d-7d7a2bdc7b3b
+
+	measure 'Total Reliance Stores' =
+			
+			CALCULATE(
+			    SUM(Retail_Financials[Stores]),
+			    Retail_Financials[Fiscal_Year] = "2025-26"
+			)
+		formatString: 0
+		lineageTag: 55ed53f9-1693-40bb-9fcb-99ad30cbfc62
+
+	measure 'Total Grocery Listings' =
+			
+			COUNTROWS(Grocery_Prices)
+		formatString: 0
+		lineageTag: 8071babe-83af-4337-a1ef-57d4abed80a3
+
+	measure 'Average Grocery Price' =
+			
+			AVERAGE(Grocery_Prices[Listed_Price_INR])
+		lineageTag: 78a94358-0a44-432d-be2d-87cf2cc0ccf5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Average Discount' =
+			
+			AVERAGEX(
+			    Grocery_Prices,
+			    1 - DIVIDE(
+			        Grocery_Prices[Listed_Price_INR],
+			        Grocery_Prices[Reference_Price_INR]
+			    )
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 98ec6c28-4675-4137-a1c6-6bc34165e0f9
+
+	column Item_Identifier
+		dataType: string
+		lineageTag: 0bd0874a-2e87-42c7-b03d-28e78e12bd81
+		summarizeBy: none
+		sourceColumn: Item_Identifier
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item_Weight
+		dataType: double
+		lineageTag: 1f5f8c0e-d959-4c43-a828-03d6b4a20d29
+		summarizeBy: sum
+		sourceColumn: Item_Weight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Item_Fat_Content
+		dataType: string
+		lineageTag: c33fff7f-b1de-466b-9208-8eb7ee193eef
+		summarizeBy: none
+		sourceColumn: Item_Fat_Content
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item_Visibility
+		dataType: double
+		lineageTag: 7c260b8f-a605-490f-b8ff-af6235bdb7f8
+		summarizeBy: sum
+		sourceColumn: Item_Visibility
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Item_Type
+		dataType: string
+		lineageTag: 726d777e-d081-4258-8074-40986f1b63b7
+		summarizeBy: none
+		sourceColumn: Item_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item_MRP
+		dataType: double
+		lineageTag: c5a2f59e-57d5-4cab-be83-7422defc28de
+		summarizeBy: sum
+		sourceColumn: Item_MRP
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Outlet_Identifier
+		dataType: string
+		lineageTag: d6cd48af-7b2d-4766-858e-8320db8abd1a
+		summarizeBy: none
+		sourceColumn: Outlet_Identifier
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outlet_Establishment_Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6df61f51-1ff3-425a-9870-f6cf598f87a3
+		summarizeBy: sum
+		sourceColumn: Outlet_Establishment_Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outlet_Size
+		dataType: string
+		lineageTag: 895009f2-bd35-4557-9699-e036778e86f3
+		summarizeBy: none
+		sourceColumn: Outlet_Size
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outlet_Location_Type
+		dataType: string
+		lineageTag: e89f8761-129d-4f6d-beef-9b2a4b1a10b0
+		summarizeBy: none
+		sourceColumn: Outlet_Location_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Outlet_Type
+		dataType: string
+		lineageTag: fce320e6-8026-4575-93b8-4893a8ab1c3d
+		summarizeBy: none
+		sourceColumn: Outlet_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Item_Outlet_Sales
+		dataType: double
+		lineageTag: c13cf326-0555-480e-82e5-5e8e51dbc97a
+		summarizeBy: sum
+		sourceColumn: Item_Outlet_Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition BigMart = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(Text.TrimEnd(ProjectRootPath, "\") & "\data\raw\bigmart_dataset.csv"),[Delimiter=",", Columns=12, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Item_Identifier", type text}, {"Item_Weight", type number}, {"Item_Fat_Content", type text}, {"Item_Visibility", type number}, {"Item_Type", type text}, {"Item_MRP", type number}, {"Outlet_Identifier", type text}, {"Outlet_Establishment_Year", Int64.Type}, {"Outlet_Size", type text}, {"Outlet_Location_Type", type text}, {"Outlet_Type", type text}, {"Item_Outlet_Sales", type number}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each true),
+				    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows","LF","Low Fat",Replacer.ReplaceText,{"Item_Fat_Content"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","LF","Low Fat",Replacer.ReplaceValue,{"Item_Fat_Content"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","low fat","Low Fat",Replacer.ReplaceValue,{"Item_Fat_Content"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2","reg","Regular",Replacer.ReplaceText,{"Item_Fat_Content"}),
+				    #"Replaced Value4" = Table.ReplaceValue(#"Replaced Value3","reg","Regular",Replacer.ReplaceValue,{"Item_Fat_Content"}),
+				    #"Replaced Value5" = Table.ReplaceValue(#"Replaced Value4",null,"Unknown",Replacer.ReplaceValue,{"Item_Fat_Content"}),
+				    #"Replaced Value6" = Table.TransformColumns(#"Replaced Value5", {{"Outlet_Size", each if _ = null or Text.Trim(_) = "" then "Unknown" else _, type text}})
+				in
+				    #"Replaced Value6"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

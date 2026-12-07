@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "db02997011f71a07d1d3",
+  "position": {
+    "x": 385,
+    "y": 155,
+    "z": 1000,
+    "height": 112.5,
+    "width": 300,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Average Sales"
+                }
+              },
+              "queryRef": "BigMart.Average Sales",
+              "nativeQueryRef": "Average Sales"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

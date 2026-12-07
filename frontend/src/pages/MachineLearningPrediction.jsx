@@ -4,6 +4,7 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
+  ReferenceLine,
   ResponsiveContainer,
   Scatter,
   ScatterChart,
@@ -14,6 +15,7 @@ import {
 import { Award, BrainCircuit, Sparkles } from "lucide-react";
 import {
   ErrorBanner,
+  formatAxisCurrency,
   formatCurrency,
   InfoCallout,
   LoadingSpinner,
@@ -25,6 +27,50 @@ import {
   fetchMLOptions,
   predictBigMartSales,
 } from "../services/api";
+
+const AXIS_TICK = { fontSize: 11, fill: "#64748b" };
+const AXIS_LABEL = { fontSize: 11, fill: "#64748b" };
+const GRID_STROKE = "rgba(148, 163, 184, 0.25)";
+
+function AvpScatterTooltip({ active, payload }) {
+  if (!active || !payload?.length) return null;
+  const pt = payload[0]?.payload;
+  if (!pt) return null;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-800">
+      <p className="font-semibold text-slate-900 dark:text-white">
+        {pt.Item_Identifier} · {pt.Outlet_Identifier}
+      </p>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+        {pt.Item_Type} · {pt.Outlet_Type}
+      </p>
+      <div className="mt-1 space-y-0.5 text-slate-700 dark:text-slate-200">
+        <p>Actual Sales: <strong>{formatCurrency(pt.actual_sales)}</strong></p>
+        <p>Predicted Sales: <strong>{formatCurrency(pt.predicted_sales)}</strong></p>
+        <p>Residual (Actual − Pred): <strong>{formatCurrency(pt.residual)}</strong></p>
+      </div>
+    </div>
+  );
+}
+
+function MlMetricTooltip({ active, payload, label, isImportance = false }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-800">
+      <p className="mb-1 font-semibold text-slate-900 dark:text-white">{label}</p>
+      {payload.map((entry, idx) => (
+        <p key={idx} className="text-slate-700 dark:text-slate-200">
+          {entry.name}:{" "}
+          <strong>
+            {isImportance
+              ? `${(Number(entry.value) * 100).toFixed(2)}% (${Number(entry.value).toFixed(4)})`
+              : formatCurrency(entry.value)}
+          </strong>
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export default function MachineLearningPrediction() {
   const [modelsData, setModelsData] = useState(null);
@@ -107,21 +153,26 @@ export default function MachineLearningPrediction() {
     const mrpVal = Number(form.Item_MRP);
     const visVal = Number(form.Item_Visibility);
     const wtVal = form.Item_Weight === "" ? null : Number(form.Item_Weight);
+    const estYear = Number(form.Outlet_Establishment_Year);
 
     if (!form.Item_Identifier.trim()) {
       setFormError("Item_Identifier is required.");
       return;
     }
-    if (Number.isNaN(mrpVal) || mrpVal <= 0) {
-      setFormError("Item_MRP must be greater than 0.");
+    if (!Number.isFinite(mrpVal) || mrpVal <= 0 || mrpVal > 10000) {
+      setFormError("Item_MRP must be between ₹0.01 and ₹10,000.");
       return;
     }
-    if (Number.isNaN(visVal) || visVal < 0 || visVal > 1) {
-      setFormError("Item_Visibility must be between 0 and 1.");
+    if (form.Item_Visibility === "" || !Number.isFinite(visVal) || visVal < 0 || visVal > 1) {
+      setFormError("Item_Visibility must be a valid number between 0 and 1.");
       return;
     }
-    if (wtVal !== null && (Number.isNaN(wtVal) || wtVal < 0)) {
-      setFormError("Item_Weight must be non-negative if provided.");
+    if (wtVal !== null && (!Number.isFinite(wtVal) || wtVal <= 0 || wtVal > 500)) {
+      setFormError("Item_Weight must be between 0.01 and 500 when provided (or leave blank for train-set imputation).");
+      return;
+    }
+    if (!Number.isInteger(estYear) || estYear < 1900 || estYear > 2030) {
+      setFormError("Outlet_Establishment_Year must be a valid year between 1900 and 2030.");
       return;
     }
 
@@ -158,6 +209,11 @@ export default function MachineLearningPrediction() {
   const selectedModelMetrics = models.find((m) => m.model_name === form.model_name) || bestModel;
   const actualVsPred = modelsData?.actual_vs_predicted || [];
   const featureImp = modelsData?.feature_importance?.[form.model_name] || [];
+  const avpMaxRaw = actualVsPred.reduce(
+    (mx, row) => Math.max(mx, Number(row.actual_sales || 0), Number(row.predicted_sales || 0)),
+    1000
+  );
+  const avpAxisMax = Math.ceil(avpMaxRaw / 1000) * 1000;
 
   return (
     <div className="space-y-6">
@@ -220,6 +276,7 @@ export default function MachineLearningPrediction() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <form
           onSubmit={handlePredict}
+          noValidate
           className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -386,32 +443,77 @@ export default function MachineLearningPrediction() {
               Actual vs Predicted Sales ({bestModel?.model_name || "Random Forest"})
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              100 sampled held-out test records (R² = {bestModel?.r2_score}, RMSE = {bestModel?.rmse})
+              100 sampled held-out test records (Test R² = {bestModel?.r2_score}, RMSE = ₹{bestModel?.rmse}) · Dashed red diagonal shows ideal Actual = Predicted
             </p>
           </div>
-          <div className="h-64 w-full">
+          <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ScatterChart>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" dataKey="actual_sales" name="Actual Sales" tick={{ fontSize: 11 }} />
-                <YAxis type="number" dataKey="predicted_sales" name="Predicted Sales" tick={{ fontSize: 11 }} />
-                <Tooltip cursor={{ strokeDasharray: "3 3" }} />
-                <Scatter name="Test Sample" data={actualVsPred} fill="#1e40af" />
+              <ScatterChart margin={{ top: 10, right: 16, left: 10, bottom: 24 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis
+                  type="number"
+                  dataKey="actual_sales"
+                  name="Actual Sales"
+                  domain={[0, avpAxisMax]}
+                  tickFormatter={formatAxisCurrency}
+                  tick={AXIS_TICK}
+                  label={{
+                    value: "Actual Item_Outlet_Sales (₹)",
+                    position: "insideBottom",
+                    offset: -12,
+                    ...AXIS_LABEL,
+                  }}
+                />
+                <YAxis
+                  type="number"
+                  dataKey="predicted_sales"
+                  name="Predicted Sales"
+                  domain={[0, avpAxisMax]}
+                  tickFormatter={formatAxisCurrency}
+                  width={62}
+                  tick={AXIS_TICK}
+                  label={{
+                    value: "Predicted Sales (₹)",
+                    angle: -90,
+                    position: "insideLeft",
+                    offset: -2,
+                    ...AXIS_LABEL,
+                  }}
+                />
+                <Tooltip cursor={{ strokeDasharray: "3 3" }} content={<AvpScatterTooltip />} />
+                <ReferenceLine
+                  segment={[
+                    { x: 0, y: 0 },
+                    { x: avpAxisMax, y: avpAxisMax },
+                  ]}
+                  stroke="#ef4444"
+                  strokeDasharray="5 5"
+                  strokeWidth={2}
+                  label={{
+                    value: "Actual = Predicted",
+                    position: "insideTopRight",
+                    fill: "#ef4444",
+                    fontSize: 10,
+                  }}
+                />
+                <Scatter name="Test Sample" data={actualVsPred} fill="#2563eb" />
               </ScatterChart>
             </ResponsiveContainer>
           </div>
 
-          <h4 className="text-sm font-bold">Model Error Comparison (RMSE &amp; MAE)</h4>
-          <div className="h-48 w-full">
+          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+            Model Error Comparison (RMSE &amp; MAE in ₹)
+          </h4>
+          <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={models}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="model_name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Bar dataKey="rmse" name="Test RMSE" fill="#1e3a8a" />
-                <Bar dataKey="mae" name="Test MAE" fill="#0d9488" />
+              <BarChart data={models} margin={{ top: 6, right: 10, left: 4, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis dataKey="model_name" interval={0} tick={AXIS_TICK} />
+                <YAxis tickFormatter={formatAxisCurrency} width={54} tick={AXIS_TICK} />
+                <Tooltip content={<MlMetricTooltip />} />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                <Bar dataKey="rmse" name="Test RMSE" fill="#1e3a8a" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="mae" name="Test MAE" fill="#0d9488" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -422,20 +524,42 @@ export default function MachineLearningPrediction() {
       {featureImp.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            Top Feature Importances — {form.model_name}
+            Top 15 Regression Feature Importances — {form.model_name}
           </h3>
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
             {form.model_name === "Linear Regression"
-              ? "Normalized absolute standardized regression coefficients (top 15 features)"
-              : "Gini / Gain feature importance weights from the fitted pipeline (top 15 features)"}
+              ? "Normalized absolute standardized regression coefficients from Linear Regression (top 15 features)"
+              : form.model_name === "XGBoost"
+              ? "Normalized tree-split gain feature importance weights from the XGBoost Regressor pipeline (top 15 features)"
+              : "Variance-reduction (Mean Decrease in Impurity / MSE) feature importance weights from the Random Forest Regressor pipeline (top 15 features)"}
           </p>
-          <div className="h-80 w-full">
+          <div className="h-[440px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={featureImp} layout="vertical" margin={{ left: 90 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" tick={{ fontSize: 11 }} />
-                <YAxis dataKey="feature" type="category" width={200} tick={{ fontSize: 11 }} />
-                <Tooltip />
+              <BarChart
+                data={featureImp}
+                layout="vertical"
+                margin={{ top: 6, right: 20, left: 10, bottom: 24 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis
+                  type="number"
+                  tickFormatter={(v) => `${(Number(v) * 100).toFixed(0)}%`}
+                  tick={AXIS_TICK}
+                  label={{
+                    value: "Normalized Regression Feature Importance Share",
+                    position: "insideBottom",
+                    offset: -12,
+                    ...AXIS_LABEL,
+                  }}
+                />
+                <YAxis
+                  dataKey="feature"
+                  type="category"
+                  width={220}
+                  interval={0}
+                  tick={AXIS_TICK}
+                />
+                <Tooltip content={<MlMetricTooltip isImportance />} />
                 <Bar dataKey="importance" name="Importance" fill="#2563eb" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>

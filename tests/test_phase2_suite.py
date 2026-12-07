@@ -1,8 +1,10 @@
 """Automated test suite for Phase 2: preprocessing, DB, ML, comparison engine, upload mapper, and FastAPI."""
 
+import asyncio
 import hashlib
 import io
 import json
+import sys
 
 import openpyxl
 import pandas as pd
@@ -248,72 +250,122 @@ def test_flexible_upload_mapper_csv_and_xlsx(isolated_db):
     assert sale.is_selling_price_verified is True
 
 
+def _make_reliable_test_client(fastapi_app) -> TestClient:
+    """
+    Build a FastAPI TestClient that avoids Windows socket._fallback_socketpair()
+    indefinite accept() hangs in ProactorEventLoop._make_self_pipe() by waking
+    the IOCP loop directly via _overlapped.PostQueuedCompletionStatus.
+    """
+    if sys.platform == "win32":
+        import _overlapped
+
+        class _DummyPipe:
+            def fileno(self) -> int:
+                return -1
+
+            def close(self) -> None:
+                return None
+
+        class _IOCPWakeupProactorEventLoop(asyncio.ProactorEventLoop):
+            def _make_self_pipe(self) -> None:
+                self._ssock = _DummyPipe()
+                self._csock = _DummyPipe()
+                self._wake_ov = _overlapped.Overlapped(0)
+
+            def _loop_self_reading(self, f=None) -> None:
+                return None
+
+            def _close_self_pipe(self) -> None:
+                self._wake_ov = None
+
+            def _write_to_self(self) -> None:
+                proactor = getattr(self, "_proactor", None)
+                wake_ov = getattr(self, "_wake_ov", None)
+                if (
+                    proactor is not None
+                    and getattr(proactor, "_iocp", None) is not None
+                    and wake_ov is not None
+                ):
+                    try:
+                        _overlapped.PostQueuedCompletionStatus(
+                            proactor._iocp, 0, 0, wake_ov.address
+                        )
+                    except OSError:
+                        pass
+
+        return TestClient(
+            fastapi_app,
+            backend="asyncio",
+            backend_options={"loop_factory": _IOCPWakeupProactorEventLoop},
+        )
+    return TestClient(fastapi_app)
+
+
 def test_fastapi_endpoints():
-    client = TestClient(app)
+    with _make_reliable_test_client(app) as client:
+        r_root = client.get("/")
+        assert r_root.status_code == 200
+        assert r_root.json()["project_title"] == PROJECT_TITLE
+        assert r_root.json()["primary_dataset"] == "bigmart_dataset.csv"
 
-    r_root = client.get("/")
-    assert r_root.status_code == 200
-    assert r_root.json()["project_title"] == PROJECT_TITLE
-    assert r_root.json()["primary_dataset"] == "bigmart_dataset.csv"
+        assert client.get("/health").status_code == 200
 
-    assert client.get("/health").status_code == 200
+        r_dash = client.get("/api/dashboard/summary")
+        assert r_dash.status_code == 200
+        assert r_dash.json()["overview_kpis"]["total_retail_outlets"] == 10
+        assert r_dash.json()["overview_kpis"]["total_unique_products"] == 1559
 
-    r_dash = client.get("/api/dashboard/summary")
-    assert r_dash.status_code == 200
-    assert r_dash.json()["overview_kpis"]["total_retail_outlets"] == 10
-    assert r_dash.json()["overview_kpis"]["total_unique_products"] == 1559
+        r_prod = client.get("/api/products?limit=5")
+        assert r_prod.status_code == 200
+        assert r_prod.json()["total"] == 1559
 
-    r_prod = client.get("/api/products?limit=5")
-    assert r_prod.status_code == 200
-    assert r_prod.json()["total"] == 1559
+        r_stores = client.get("/api/stores")
+        assert r_stores.status_code == 200
+        assert r_stores.json()["total"] == 10
 
-    r_stores = client.get("/api/stores")
-    assert r_stores.status_code == 200
-    assert r_stores.json()["total"] == 10
+        r_prices = client.get("/api/prices?limit=5")
+        assert r_prices.status_code == 200
+        for item in r_prices.json()["items"]:
+            assert item["is_selling_price_verified"] is False
+            assert item["price_basis"] == "MRP_ONLY"
 
-    r_prices = client.get("/api/prices?limit=5")
-    assert r_prices.status_code == 200
-    for item in r_prices.json()["items"]:
-        assert item["is_selling_price_verified"] is False
-        assert item["price_basis"] == "MRP_ONLY"
+        r_sales = client.get("/api/sales?limit=5")
+        assert r_sales.status_code == 200
+        assert r_sales.json()["total"] == 8523
 
-    r_sales = client.get("/api/sales?limit=5")
-    assert r_sales.status_code == 200
-    assert r_sales.json()["total"] == 8523
+        r_comp = client.get("/api/outlets/comparison")
+        assert r_comp.status_code == 200
+        assert r_comp.json()["outlet_count"] == 10
 
-    r_comp = client.get("/api/outlets/comparison")
-    assert r_comp.status_code == 200
-    assert r_comp.json()["outlet_count"] == 10
+        r_models = client.get("/api/ml/models")
+        assert r_models.status_code == 200
+        assert len(r_models.json()["models"]) == 3
 
-    r_models = client.get("/api/ml/models")
-    assert r_models.status_code == 200
-    assert len(r_models.json()["models"]) == 3
+        r_pred = client.post(
+            "/api/ml/predict",
+            json={
+                "model_name": "Random Forest",
+                "Item_Identifier": "FDA15",
+                "Item_Weight": None,
+                "Item_Fat_Content": "Low Fat",
+                "Item_Visibility": 0.016,
+                "Item_Type": "Dairy",
+                "Item_MRP": 249.81,
+                "Outlet_Identifier": "OUT049",
+                "Outlet_Establishment_Year": 1999,
+                "Outlet_Size": "Medium",
+                "Outlet_Location_Type": "Tier 1",
+                "Outlet_Type": "Supermarket Type1",
+            },
+        )
+        assert r_pred.status_code == 200
+        assert r_pred.json()["predicted_sales"] > 0
 
-    r_pred = client.post(
-        "/api/ml/predict",
-        json={
-            "model_name": "Random Forest",
-            "Item_Identifier": "FDA15",
-            "Item_Weight": None,
-            "Item_Fat_Content": "Low Fat",
-            "Item_Visibility": 0.016,
-            "Item_Type": "Dairy",
-            "Item_MRP": 249.81,
-            "Outlet_Identifier": "OUT049",
-            "Outlet_Establishment_Year": 1999,
-            "Outlet_Size": "Medium",
-            "Outlet_Location_Type": "Tier 1",
-            "Outlet_Type": "Supermarket Type1",
-        },
-    )
-    assert r_pred.status_code == 200
-    assert r_pred.json()["predicted_sales"] > 0
-
-    sample_csv = b"Item_Identifier,Item_MRP,Outlet_Identifier,Item_Outlet_Sales\nFDA15,249.81,OUT049,3735.14\n"
-    r_insp = client.post(
-        "/api/uploads/inspect",
-        files={"file": ("sample.csv", sample_csv, "text/csv")},
-    )
-    assert r_insp.status_code == 200
-    assert r_insp.json()["suggested_mapping"]["sku_code"] == "Item_Identifier"
-    assert r_insp.json()["suggested_mapping"]["total_sales"] == "Item_Outlet_Sales"
+        sample_csv = b"Item_Identifier,Item_MRP,Outlet_Identifier,Item_Outlet_Sales\nFDA15,249.81,OUT049,3735.14\n"
+        r_insp = client.post(
+            "/api/uploads/inspect",
+            files={"file": ("sample.csv", sample_csv, "text/csv")},
+        )
+        assert r_insp.status_code == 200
+        assert r_insp.json()["suggested_mapping"]["sku_code"] == "Item_Identifier"
+        assert r_insp.json()["suggested_mapping"]["total_sales"] == "Item_Outlet_Sales"

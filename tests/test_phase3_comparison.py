@@ -72,6 +72,13 @@ def test_sales_and_product_category_analytics():
         assert len(sa["location_tier_performance"]) == 3
         assert len(sa["fat_content_analysis"]) == 3
         assert sa["visibility_analysis"]["zero_visibility_count"] == 526
+        assert sa["weight_analysis"]["sku_non_null_count"] == 1555
+        assert sa["weight_analysis"]["sku_missing_count"] == 4
+        assert sa["weight_analysis"]["raw_missing_weight_count"] == 1463
+        assert sa["weight_analysis"]["non_null_count"] == 8519
+
+        fat_filtered = sales_analytics(category=None, outlet_type=None, location_type=None, outlet_size=None, broad_category=None, fat_content="Non-Edible", db=db)
+        assert fat_filtered["summary"]["record_count"] == 1599
 
         cat_filtered = sales_analytics(category="Dairy", outlet_type=None, location_type=None, outlet_size=None, broad_category=None, db=db)
         assert cat_filtered["summary"]["record_count"] == 682
@@ -126,10 +133,29 @@ def test_three_ml_models_feature_importance_and_predictions():
 
 
 def test_dataset_preview_upload_and_powerbi_exports():
+    import json
+
+    from backend.app.main import upload_data_quality
+
     prev = dataset_preview(limit=10, offset=0)
     assert prev["total"] == 8523
     assert len(prev["rows"]) == 10
+    json.dumps(prev, allow_nan=False)
     assert download_cleaned_dataset().filename == "bigmart_cleaned.csv"
+
+    db_q = SessionLocal()
+    try:
+        qual = upload_data_quality(db=db_q)
+        json.dumps(qual, allow_nan=False)
+        val = qual["bigmart_validation"]
+        assert val["row_count"] == 8523
+        assert val["column_count"] == 12
+        assert val["missing_values_before_cleaning"]["Item_Weight"] == 1463
+        assert val["missing_values_before_cleaning"]["Outlet_Size"] == 2410
+        assert val["zero_visibility_count"] == 526
+        assert qual["bigmart_summary"]["unique_products"] == 1559
+    finally:
+        db_q.close()
 
     # Test isolated upload mapping with Big Mart CSV
     eng = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -151,6 +177,17 @@ def test_dataset_preview_upload_and_powerbi_exports():
             allow_price_only=False,
         )
         assert res["inserted_rows"] == 1
+        dup_res = ingest_mapped_dataset(
+            db=db_mem,
+            file_bytes=csv_b,
+            filename="extra_bigmart.csv",
+            retailer_code="bigmart",
+            column_mapping=insp["suggested_mapping"],
+            allow_price_only=False,
+        )
+        assert dup_res["inserted_rows"] == 0
+        assert dup_res["skipped_duplicate_rows"] == 1
+        assert dup_res["status"] == "skipped_duplicates"
     finally:
         db_mem.close()
         Base.metadata.drop_all(bind=eng)
@@ -167,6 +204,8 @@ def test_dataset_preview_upload_and_powerbi_exports():
             ("location_tier_analysis", "csv"),
             ("ml_evaluation", "csv"),
             ("ml_actual_vs_predicted", "csv"),
+            ("reliance_financials", "csv"),
+            ("reliance_grocery_listings", "xlsx"),
         ]:
             resp = export_report(report_type=rtype, format=fmt, db=db)
             assert len(resp.body) > 50
@@ -183,3 +222,43 @@ def test_dataset_preview_upload_and_powerbi_exports():
         wb.close()
     finally:
         db.close()
+
+
+def test_powerbi_pbix_readonly_reliance_verification_and_pbir_builder():
+    from fastapi import HTTPException
+    import pytest
+
+    from backend.app.main import download_pbix_file, powerbi_reliance_data, powerbi_status
+    from config import PBIP_DIR, PBIX_PATH
+    from scripts.complete_pbir_comparative_page import build_comparative_page_visuals
+
+    status = powerbi_status()
+    assert status["pbix"]["exists"] is True
+    assert status["pbix"]["format"] == "PBIP/PBIR"
+    assert status["pbix"]["pbip_direct_automation_supported"] is True
+    assert len(status["pbix"]["pages"]) == 3
+    counts_by_page = {p["display_name"]: p["visual_count"] for p in status["pbix"]["pages"]}
+    assert counts_by_page == {
+        "BigMart Sales Analysis": 13,
+        "Reliance Retail Analysis": 13,
+        "Comparative Retail Analysis": 25,
+    }
+
+    rel = powerbi_reliance_data()
+    assert rel["available"] is True
+    assert rel["official_verification"]["verified_against_ril_reports"] is True
+    assert rel["kpis"]["latest_gross_revenue_inr_crore"] == 371085
+    assert rel["kpis"]["latest_ebitda_inr_crore"] == 27034
+    assert rel["kpis"]["latest_stores"] == 20160
+    assert rel["kpis"]["total_grocery_listings"] == 30
+
+    if PBIX_PATH.exists() or (PBIP_DIR / "mini project.pbix").exists():
+        assert download_pbix_file().filename == "mini_project.pbix"
+    else:
+        with pytest.raises(HTTPException) as exc_info:
+            download_pbix_file()
+        assert exc_info.value.status_code == 404
+        assert "pbip_workspace" in exc_info.value.detail
+
+    pbir_visuals = build_comparative_page_visuals()
+    assert len(pbir_visuals) == 25

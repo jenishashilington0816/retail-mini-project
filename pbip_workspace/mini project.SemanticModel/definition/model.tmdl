@@ -1,0 +1,23 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["ProjectRootPath","BigMart","Grocery_Prices","Retail_Financials"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table BigMart
+ref table Grocery_Prices
+ref table DateTableTemplate_cc08ff4f-cb34-44a3-80dc-ad3c2179340c
+ref table LocalDateTable_53d5a643-184c-4b14-90a4-ce0980c0f77c
+ref table Retail_Financials
+
+ref cultureInfo en-US
+

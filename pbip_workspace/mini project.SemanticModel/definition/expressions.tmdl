@@ -1,0 +1,7 @@
+expression ProjectRootPath = "C:\Users\lenovo\Documents\retail mini project" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9f3c2d81-4b2a-4c11-9d8a-7e2b5a1c4f01
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,80 @@
+table Retail_Financials
+	lineageTag: ae17aaa8-2087-45b0-b02a-b87f98521c02
+
+	column Fiscal_Year
+		dataType: string
+		lineageTag: 1199995c-0c6d-4bfa-9e9b-6029b8e73345
+		summarizeBy: none
+		sourceColumn: Fiscal_Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gross_Revenue_INR_Crore
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f267cd4-a296-411a-b00e-967caf037feb
+		summarizeBy: sum
+		sourceColumn: Gross_Revenue_INR_Crore
+
+		annotation SummarizationSetBy = Automatic
+
+	column Operating_Revenue_INR_Crore
+		dataType: int64
+		formatString: 0
+		lineageTag: d3c6ef8d-482b-4a90-aace-d440ac9b88d1
+		summarizeBy: sum
+		sourceColumn: Operating_Revenue_INR_Crore
+
+		annotation SummarizationSetBy = Automatic
+
+	column EBITDA_INR_Crore
+		dataType: int64
+		formatString: 0
+		lineageTag: d5ab9f32-aa39-4f37-9f15-8a0b5b5bb0a9
+		summarizeBy: sum
+		sourceColumn: EBITDA_INR_Crore
+
+		annotation SummarizationSetBy = Automatic
+
+	column Stores
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a5c1cef-e60c-4062-b064-8254956663a3
+		summarizeBy: sum
+		sourceColumn: Stores
+
+		annotation SummarizationSetBy = Automatic
+
+	column EBITDA_Margin_Pct
+		dataType: double
+		lineageTag: 37346536-4a92-4a6c-ba72-705de4141386
+		summarizeBy: sum
+		sourceColumn: EBITDA_Margin_Pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Source_URL
+		dataType: string
+		lineageTag: 2072d4b3-377f-42da-b3e6-f56dc0abf19f
+		summarizeBy: none
+		sourceColumn: Source_URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Retail_Financials = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(Text.TrimEnd(ProjectRootPath, "\") & "\data\raw\reliance_retail_dataset.xlsx"), null, true),
+				    Retail_Financials_Sheet = Source{[Item="Retail_Financials",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Retail_Financials_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Fiscal_Year", type text}, {"Gross_Revenue_INR_Crore", Int64.Type}, {"Operating_Revenue_INR_Crore", Int64.Type}, {"EBITDA_INR_Crore", Int64.Type}, {"Stores", Int64.Type}, {"EBITDA_Margin_Pct", type number}, {"Source_URL", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -2,6 +2,7 @@
 
 import io
 import json
+import math
 import re
 from typing import Any
 
@@ -146,6 +147,17 @@ def suggest_column_mapping(columns: list[str]) -> dict[str, str | None]:
     return suggested
 
 
+def dataframe_to_clean_records(df: pd.DataFrame) -> list[dict[str, Any]]:
+    """Convert a DataFrame to JSON-safe Python dicts (replacing NaN/Inf/NA with None)."""
+    clean_obj = df.astype(object).where(pd.notna(df), None)
+    records = clean_obj.to_dict(orient="records")
+    for row in records:
+        for key, val in row.items():
+            if isinstance(val, float) and not math.isfinite(val):
+                row[key] = None
+    return records
+
+
 def inspect_uploaded_dataset(
     file_bytes: bytes,
     filename: str,
@@ -158,7 +170,7 @@ def inspect_uploaded_dataset(
     )
     columns = [str(c) for c in df.columns]
     suggested = suggest_column_mapping(columns)
-    sample_rows = df.head(5).where(df.head(5).notna(), None).to_dict(orient="records")
+    sample_rows = dataframe_to_clean_records(df.head(5))
     return {
         "filename": filename,
         "file_format": file_format,
@@ -250,6 +262,8 @@ def ingest_mapped_dataset(
     retailer_cache: dict[str, Retailer] = {}
     stores_cache: dict[int, dict[str, Store]] = {}
     products_cache: dict[int, dict[str, Product]] = {}
+    sales_sig_cache: dict[int, set[tuple[Any, ...]]] = {}
+    price_sig_cache: dict[int, set[tuple[Any, ...]]] = {}
 
     def get_or_create_retailer(r_code: str) -> Retailer:
         r_code_norm = r_code.strip().lower()
@@ -272,6 +286,38 @@ def ingest_mapped_dataset(
         products_cache[ret.id] = {
             p.sku_code: p for p in db.query(Product).filter(Product.retailer_id == ret.id).all()
         }
+        sales_sig_cache[ret.id] = {
+            (
+                sr.product_id,
+                sr.store_id,
+                round(float(sr.total_sales), 2),
+                round(float(sr.unit_mrp), 4) if sr.unit_mrp is not None else None,
+                sr.transaction_date.date().isoformat() if sr.transaction_date else None,
+            )
+            for sr in db.query(
+                SalesRecord.product_id,
+                SalesRecord.store_id,
+                SalesRecord.total_sales,
+                SalesRecord.unit_mrp,
+                SalesRecord.transaction_date,
+            ).filter(SalesRecord.retailer_id == ret.id)
+        }
+        price_sig_cache[ret.id] = {
+            (
+                pr.product_id,
+                pr.store_id,
+                round(float(pr.mrp), 4) if pr.mrp is not None else None,
+                round(float(pr.selling_price), 4) if pr.selling_price is not None else None,
+                pr.observation_date.date().isoformat() if pr.observation_date else None,
+            )
+            for pr in db.query(
+                ProductPrice.product_id,
+                ProductPrice.store_id,
+                ProductPrice.mrp,
+                ProductPrice.selling_price,
+                ProductPrice.observation_date,
+            ).filter(ProductPrice.retailer_id == ret.id)
+        }
         return ret
 
     inserted_rows = 0
@@ -279,6 +325,8 @@ def ingest_mapped_dataset(
     source_verified_price_rows = 0
     unverified_price_rows = 0
     inserted_sales_rows = 0
+    skipped_duplicate_rows = 0
+    duplicate_samples: list[str] = []
     rejected_rows = 0
     rejection_reasons: list[str] = []
     touched_retailers: set[str] = set()
@@ -414,6 +462,43 @@ def ingest_mapped_dataset(
         obs_date_raw = get_val("observation_date") or get_val("transaction_date")
         obs_date = pd.to_datetime(obs_date_raw, errors="coerce") if obs_date_raw is not None else None
         obs_date_py = obs_date.to_pydatetime() if obs_date is not None and not pd.isna(obs_date) else None
+        obs_date_key = obs_date_py.date().isoformat() if obs_date_py is not None else None
+
+        tx_date_raw = get_val("transaction_date")
+        tx_date = pd.to_datetime(tx_date_raw, errors="coerce") if tx_date_raw is not None else None
+        tx_date_py = tx_date.to_pydatetime() if tx_date is not None and not pd.isna(tx_date) else None
+        tx_date_key = tx_date_py.date().isoformat() if tx_date_py is not None else None
+
+        sales_sig = (
+            (
+                product.id,
+                store.id,
+                round(float(total_sales), 2),
+                round(float(mrp), 4) if mrp is not None else None,
+                tx_date_key,
+            )
+            if total_sales is not None
+            else None
+        )
+        price_sig = (
+            (
+                product.id,
+                store.id,
+                round(float(mrp), 4) if mrp is not None else None,
+                round(float(selling_price), 4) if selling_price is not None else None,
+                obs_date_key,
+            )
+            if (mrp is not None or selling_price is not None)
+            else None
+        )
+
+        is_dup_sales = sales_sig is not None and sales_sig in sales_sig_cache[retailer.id]
+        is_dup_price = price_sig is not None and price_sig in price_sig_cache[retailer.id]
+        if (sales_sig is not None and is_dup_sales) or (sales_sig is None and price_sig is not None and is_dup_price):
+            skipped_duplicate_rows += 1
+            if len(duplicate_samples) < 10:
+                duplicate_samples.append(f"Row {idx}: duplicate {sku_code} @ {store_code} already exists")
+            continue
 
         source_provided = has_valid_source_info(row_source_name, row_source_ref)
         has_verified_sp = selling_price is not None and source_provided
@@ -434,7 +519,7 @@ def ingest_mapped_dataset(
             price_basis = "NONE"
             verification_status = "NONE"
 
-        if mrp is not None or selling_price is not None:
+        if (mrp is not None or selling_price is not None) and not is_dup_price:
             db.add(
                 ProductPrice(
                     retailer_id=retailer.id,
@@ -453,6 +538,7 @@ def ingest_mapped_dataset(
                     effective_date=obs_date_py,
                 )
             )
+            price_sig_cache[retailer.id].add(price_sig)
             inserted_price_rows += 1
             if selling_price is not None:
                 if has_verified_sp:
@@ -461,10 +547,6 @@ def ingest_mapped_dataset(
                     unverified_price_rows += 1
 
         if total_sales is not None:
-            tx_date_raw = get_val("transaction_date")
-            tx_date = pd.to_datetime(tx_date_raw, errors="coerce") if tx_date_raw is not None else None
-            tx_date_py = tx_date.to_pydatetime() if tx_date is not None and not pd.isna(tx_date) else None
-
             db.add(
                 SalesRecord(
                     retailer_id=retailer.id,
@@ -479,6 +561,7 @@ def ingest_mapped_dataset(
                     source_dataset=filename,
                 )
             )
+            sales_sig_cache[retailer.id].add(sales_sig)
             inserted_sales_rows += 1
 
         inserted_rows += 1
@@ -487,9 +570,17 @@ def ingest_mapped_dataset(
     for r_code in touched_retailers:
         retailer_cache[r_code].dataset_status = "loaded"
 
+    upload_status = (
+        "ingested"
+        if inserted_rows > 0
+        else ("skipped_duplicates" if skipped_duplicate_rows > 0 else "failed")
+    )
+
     validation_summary = {
         "rejection_count": rejected_rows,
         "sample_rejection_reasons": rejection_reasons,
+        "skipped_duplicate_rows": skipped_duplicate_rows,
+        "sample_duplicate_rows": duplicate_samples,
         "inserted_price_rows": inserted_price_rows,
         "source_verified_price_rows": source_verified_price_rows,
         "unverified_price_rows_missing_source": unverified_price_rows,
@@ -507,7 +598,7 @@ def ingest_mapped_dataset(
         filename=filename,
         file_format=file_format,
         sheet_name=selected_sheet,
-        status="ingested" if inserted_rows > 0 else "failed",
+        status=upload_status,
         total_rows=int(len(df)),
         inserted_rows=inserted_rows,
         rejected_rows=rejected_rows,
@@ -520,9 +611,11 @@ def ingest_mapped_dataset(
     return {
         "upload_id": upload_log.id,
         "retailer_code": upload_log.retailer_code,
+        "filename": filename,
         "status": upload_log.status,
         "total_rows": upload_log.total_rows,
         "inserted_rows": inserted_rows,
+        "skipped_duplicate_rows": skipped_duplicate_rows,
         "inserted_price_rows": inserted_price_rows,
         "inserted_sales_rows": inserted_sales_rows,
         "rejected_rows": rejected_rows,

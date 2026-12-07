@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9ca19cb2b2ae12a79cd2",
+  "position": {
+    "x": 720,
+    "y": 260,
+    "z": 5000,
+    "height": 166.227633277993,
+    "width": 309.78786201807787,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Average Discount"
+                }
+              },
+              "queryRef": "BigMart.Average Discount",
+              "nativeQueryRef": "Average Discount"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

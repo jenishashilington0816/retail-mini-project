@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b54a9569d0b992a33299",
+  "position": {
+    "x": 720,
+    "y": 102.5,
+    "z": 2000,
+    "height": 155,
+    "width": 307.5,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Total Reliance Stores"
+                }
+              },
+              "queryRef": "BigMart.Total Reliance Stores",
+              "nativeQueryRef": "Total Reliance Stores"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

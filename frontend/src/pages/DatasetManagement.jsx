@@ -52,21 +52,37 @@ export default function DatasetManagement() {
 
   async function refreshStatus(nextOffset = 0) {
     setLoadingInit(true);
-    try {
-      const [qRes, hRes, pRes] = await Promise.all([
-        fetchUploadQuality(),
-        fetchUploadHistory(),
-        fetchDatasetPreview(15, nextOffset),
-      ]);
-      setQuality(qRes);
-      setHistory(hRes.items || []);
-      setPreview(pRes);
-      setPreviewOffset(nextOffset);
-    } catch (err) {
-      setError(extractApiError(err));
-    } finally {
-      setLoadingInit(false);
+    setError("");
+    const [qRes, hRes, pRes] = await Promise.allSettled([
+      fetchUploadQuality(),
+      fetchUploadHistory(),
+      fetchDatasetPreview(15, nextOffset),
+    ]);
+
+    const errors = [];
+    if (qRes.status === "fulfilled") {
+      setQuality(qRes.value);
+    } else {
+      errors.push(`Quality metrics: ${extractApiError(qRes.reason)}`);
     }
+
+    if (hRes.status === "fulfilled") {
+      setHistory(hRes.value.items || []);
+    } else {
+      errors.push(`Upload history: ${extractApiError(hRes.reason)}`);
+    }
+
+    if (pRes.status === "fulfilled") {
+      setPreview(pRes.value);
+      setPreviewOffset(nextOffset);
+    } else {
+      errors.push(`Dataset preview: ${extractApiError(pRes.reason)}`);
+    }
+
+    if (errors.length > 0) {
+      setError(errors.join(" | "));
+    }
+    setLoadingInit(false);
   }
 
   useEffect(() => {
@@ -113,9 +129,21 @@ export default function DatasetManagement() {
         sourceName,
       });
       setImportResult(res);
-      setSuccessMsg(
-        `Imported ${res.inserted_rows} of ${res.total_rows} Big Mart record(s) into SQLite.`
-      );
+      const dupSkipped = res.skipped_duplicate_rows ?? res.validation_summary?.skipped_duplicate_rows ?? 0;
+      if (res.inserted_rows === 0 && dupSkipped > 0) {
+        setError(
+          `Duplicate upload blocked: 0 new rows inserted (${dupSkipped} duplicate record(s) already exist in SQLite).`
+        );
+      } else if (dupSkipped > 0) {
+        setSuccessMsg(
+          `Imported ${res.inserted_rows} new record(s) into SQLite and skipped ${dupSkipped} duplicate(s).`
+        );
+      } else {
+        setSuccessMsg(
+          `Imported ${res.inserted_rows} of ${res.total_rows} Big Mart record(s) into SQLite.`
+        );
+      }
+      window.dispatchEvent(new Event("bigmart:dataset-updated"));
       await refreshStatus(0);
     } catch (err) {
       setError(extractApiError(err));
@@ -124,9 +152,24 @@ export default function DatasetManagement() {
     }
   }
 
-  const val = quality?.bigmart_validation || {};
-  const summary = quality?.bigmart_summary || {};
-  const primary = quality?.primary_dataset || {};
+  const val = quality?.bigmart_validation || null;
+  const summary = quality?.bigmart_summary || null;
+  const primary = quality?.primary_dataset || null;
+  const rowCount = val?.row_count;
+  const colCount = val?.column_count;
+  const missingWeight = val?.missing_values_before_cleaning?.Item_Weight;
+  const missingOutletSize = val?.missing_values_before_cleaning?.Outlet_Size;
+  const missingWeightPct =
+    val?.missing_percentages?.Item_Weight ??
+    (rowCount && missingWeight !== undefined
+      ? ((missingWeight / rowCount) * 100).toFixed(2)
+      : null);
+  const missingOutletCodes = val?.missing_outlet_size_codes?.length
+    ? val.missing_outlet_size_codes.join(", ")
+    : null;
+  const cleanedShapeText = quality?.cleaned_dataset
+    ? `Cleaned export: ${formatNumber(quality.cleaned_dataset.row_count)} × ${formatNumber(quality.cleaned_dataset.column_count)}`
+    : null;
 
   return (
     <div className="space-y-6">
@@ -153,7 +196,7 @@ export default function DatasetManagement() {
         }
       />
 
-      {error && <ErrorBanner message={error} />}
+      {error && <ErrorBanner message={error} onRetry={() => refreshStatus(previewOffset)} />}
       {successMsg && <SuccessBanner message={successMsg} />}
 
       <InfoCallout>
@@ -161,18 +204,56 @@ export default function DatasetManagement() {
       </InfoCallout>
 
       {/* Dataset Statistics & Missing Value Summary */}
-      {!loadingInit && (
+      {loadingInit && !quality ? (
+        <LoadingSpinner label="Loading dataset quality metrics from FastAPI backend..." />
+      ) : quality ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <KpiCard title="Primary Dataset" value={primary.filename || "bigmart_dataset.csv"} subtitle="Original preserved" />
-          <KpiCard title="Rows × Columns" value={`${formatNumber(val.row_count)} × ${val.column_count || 12}`} subtitle={`Exact duplicates: ${val.exact_duplicate_rows ?? 0}`} />
-          <KpiCard title="Missing Item_Weight" value={formatNumber(val.missing_values_before_cleaning?.Item_Weight ?? 0)} subtitle="17.17% of raw rows" tone="amber" />
-          <KpiCard title="Missing Outlet_Size" value={formatNumber(val.missing_values_before_cleaning?.Outlet_Size ?? 0)} subtitle="OUT010, OUT017, OUT045" tone="amber" />
-          <KpiCard title="Zero Item_Visibility" value={formatNumber(val.zero_visibility_count ?? 0)} subtitle={`Unique SKUs: ${formatNumber(summary.unique_products)}`} tone="amber" />
+          <KpiCard
+            title="Primary Dataset"
+            value={primary?.filename || "Data not available"}
+            valueClassName="text-base xl:text-lg break-all whitespace-normal leading-snug"
+            subtitle={cleanedShapeText || "Original preserved"}
+          />
+          <KpiCard
+            title="Rows × Columns"
+            value={
+              rowCount !== undefined && colCount !== undefined
+                ? `${formatNumber(rowCount)} × ${formatNumber(colCount)}`
+                : "Data not available"
+            }
+            subtitle={`Exact duplicates: ${formatNumber(val?.exact_duplicate_rows)}`}
+          />
+          <KpiCard
+            title="Missing Item_Weight"
+            value={formatNumber(missingWeight)}
+            subtitle={
+              missingWeightPct !== null
+                ? `${missingWeightPct}% of raw rows`
+                : "Computed from raw CSV"
+            }
+            tone="amber"
+          />
+          <KpiCard
+            title="Missing Outlet_Size"
+            value={formatNumber(missingOutletSize)}
+            subtitle={
+              missingOutletCodes
+                ? `Outlets: ${missingOutletCodes}`
+                : "Computed from raw CSV"
+            }
+            tone="amber"
+          />
+          <KpiCard
+            title="Zero Item_Visibility"
+            value={formatNumber(val?.zero_visibility_count)}
+            subtitle={`Unique SKUs: ${formatNumber(summary?.unique_products)}`}
+            tone="amber"
+          />
         </div>
-      )}
+      ) : null}
 
       {/* Preprocessing Information */}
-      {primary.preprocessing_steps && (
+      {primary?.preprocessing_steps && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <h3 className="text-base font-bold">Data Preprocessing &amp; Validation Pipeline</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-300">
@@ -333,8 +414,8 @@ export default function DatasetManagement() {
 
         {importResult && (
           <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-700 dark:bg-slate-800">
-            Total: {importResult.total_rows} · Inserted: {importResult.inserted_rows} · Rejected:{" "}
-            {importResult.rejected_rows}
+            Total: {importResult.total_rows} · Inserted: {importResult.inserted_rows} · Duplicates Skipped:{" "}
+            {importResult.skipped_duplicate_rows ?? 0} · Rejected: {importResult.rejected_rows}
           </div>
         )}
       </div>
@@ -354,6 +435,7 @@ export default function DatasetManagement() {
                   <th className="px-4 py-2.5 text-left">File</th>
                   <th className="px-4 py-2.5 text-left">Format</th>
                   <th className="px-4 py-2.5 text-right">Inserted</th>
+                  <th className="px-4 py-2.5 text-right">Duplicates Skipped</th>
                   <th className="px-4 py-2.5 text-right">Rejected</th>
                   <th className="px-4 py-2.5 text-left">Status</th>
                 </tr>
@@ -361,7 +443,7 @@ export default function DatasetManagement() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {history.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                    <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
                       Initial Big Mart dataset seeded into SQLite; no subsequent uploads yet.
                     </td>
                   </tr>
@@ -371,6 +453,9 @@ export default function DatasetManagement() {
                       <td className="px-4 py-2 font-medium">{u.filename}</td>
                       <td className="px-4 py-2 uppercase">{u.file_format}</td>
                       <td className="px-4 py-2 text-right">{u.inserted_rows}</td>
+                      <td className="px-4 py-2 text-right">
+                        {u.validation_summary?.skipped_duplicate_rows ?? 0}
+                      </td>
                       <td className="px-4 py-2 text-right">{u.rejected_rows}</td>
                       <td className="px-4 py-2 font-semibold">{u.status}</td>
                     </tr>

@@ -22,7 +22,9 @@ from config import (
     BIGMART_RAW_CSV,
     ML_EVALUATION_JSON,
     ML_FEATURE_IMPORTANCE_JSON,
+    RELIANCE_RAW_XLSX,
 )
+from preprocessing.upload_mapper import dataframe_to_clean_records
 from database.models import (
     DatasetUpload,
     MLModelEvaluation,
@@ -60,6 +62,7 @@ def get_sales_analytics(
     location_type: str | None = None,
     outlet_size: str | None = None,
     broad_category: str | None = None,
+    fat_content: str | None = None,
 ) -> dict[str, Any]:
     """Compute comprehensive filtered Big Mart analytics directly from SQLite."""
     retailer = db.query(Retailer).filter(Retailer.code == "bigmart").first()
@@ -108,6 +111,7 @@ def get_sales_analytics(
         "location_types": sorted(df_all["location_type"].dropna().unique().tolist()),
         "outlet_sizes": sorted(df_all["outlet_size"].dropna().unique().tolist()),
         "broad_categories": sorted(df_all["broad_category"].dropna().unique().tolist()),
+        "fat_contents": sorted(df_all["fat_content"].dropna().unique().tolist()),
     }
 
     df = df_all.copy()
@@ -121,6 +125,8 @@ def get_sales_analytics(
         df = df[df["outlet_size"] == outlet_size]
     if broad_category:
         df = df[df["broad_category"] == broad_category]
+    if fat_content:
+        df = df[df["fat_content"] == fat_content]
 
     if df.empty:
         return {
@@ -177,7 +183,7 @@ def get_sales_analytics(
         "verified_selling_price_available": False,
     }
 
-    cat_perf = (
+    cat_perf = dataframe_to_clean_records(
         df.groupby("category", as_index=False)
         .agg(
             record_count=("total_sales", "count"),
@@ -188,10 +194,9 @@ def get_sales_analytics(
         )
         .sort_values("total_sales", ascending=False)
         .round(2)
-        .to_dict(orient="records")
     )
 
-    outlet_perf = (
+    outlet_perf = dataframe_to_clean_records(
         df.groupby(["store_code", "outlet_type", "location_type", "outlet_size", "establishment_year"], as_index=False)
         .agg(
             record_count=("total_sales", "count"),
@@ -202,10 +207,9 @@ def get_sales_analytics(
         )
         .sort_values("total_sales", ascending=False)
         .round(2)
-        .to_dict(orient="records")
     )
 
-    outlet_type_perf = (
+    outlet_type_perf = dataframe_to_clean_records(
         df.groupby("outlet_type", as_index=False)
         .agg(
             outlet_count=("store_code", "nunique"),
@@ -217,10 +221,9 @@ def get_sales_analytics(
         )
         .sort_values("total_sales", ascending=False)
         .round(2)
-        .to_dict(orient="records")
     )
 
-    outlet_size_perf = (
+    outlet_size_perf = dataframe_to_clean_records(
         df.groupby("outlet_size", as_index=False)
         .agg(
             outlet_count=("store_code", "nunique"),
@@ -231,10 +234,9 @@ def get_sales_analytics(
         )
         .sort_values("total_sales", ascending=False)
         .round(2)
-        .to_dict(orient="records")
     )
 
-    location_tier_perf = (
+    location_tier_perf = dataframe_to_clean_records(
         df.groupby("location_type", as_index=False)
         .agg(
             outlet_count=("store_code", "nunique"),
@@ -245,10 +247,9 @@ def get_sales_analytics(
         )
         .sort_values("location_type")
         .round(2)
-        .to_dict(orient="records")
     )
 
-    fat_content_analysis = (
+    fat_content_analysis = dataframe_to_clean_records(
         df.groupby("fat_content", as_index=False)
         .agg(
             record_count=("total_sales", "count"),
@@ -259,11 +260,12 @@ def get_sales_analytics(
         )
         .sort_values("total_sales", ascending=False)
         .round(2)
-        .to_dict(orient="records")
     )
 
-    # Weight analysis
+    # Weight analysis (distinguishing SKU-level vs record-level statistics)
     wt_valid = df.dropna(subset=["weight_value"])
+    sku_df = df.drop_duplicates(subset=["sku_code"])
+    sku_wt_valid = sku_df.dropna(subset=["weight_value"])
     weight_bins = []
     if not wt_valid.empty:
         w_counts, w_edges = np.histogram(wt_valid["weight_value"].values, bins=6)
@@ -274,33 +276,56 @@ def get_sales_analytics(
             }
             for i in range(len(w_counts))
         ]
+    raw_missing_weight_count = None
+    if BIGMART_RAW_CSV.exists() and not any(
+        [category, outlet_type, location_type, outlet_size, broad_category, fat_content]
+    ):
+        raw_wt_df = pd.read_csv(BIGMART_RAW_CSV, usecols=["Item_Weight"])
+        raw_missing_weight_count = int(raw_wt_df["Item_Weight"].isna().sum())
+
     weight_analysis = {
         "non_null_count": int(len(wt_valid)),
         "missing_count": int(df["weight_value"].isna().sum()),
-        "mean_weight": round(float(wt_valid["weight_value"].mean()), 2) if not wt_valid.empty else None,
-        "min_weight": round(float(wt_valid["weight_value"].min()), 2) if not wt_valid.empty else None,
-        "max_weight": round(float(wt_valid["weight_value"].max()), 2) if not wt_valid.empty else None,
+        "record_mean_weight": round(float(wt_valid["weight_value"].mean()), 2) if not wt_valid.empty else None,
+        "sku_total_count": int(len(sku_df)),
+        "sku_non_null_count": int(len(sku_wt_valid)),
+        "sku_missing_count": int(sku_df["weight_value"].isna().sum()),
+        "sku_mean_weight": round(float(sku_wt_valid["weight_value"].mean()), 2) if not sku_wt_valid.empty else None,
+        "mean_weight": round(float(sku_wt_valid["weight_value"].mean()), 2) if not sku_wt_valid.empty else None,
+        "min_weight": round(float(wt_valid["weight_value"].min()), 3) if not wt_valid.empty else None,
+        "max_weight": round(float(wt_valid["weight_value"].max()), 3) if not wt_valid.empty else None,
+        "raw_missing_weight_count": raw_missing_weight_count,
+        "weight_unit": "Unspecified in dataset",
         "weight_vs_sales_corr": _safe_corr(df["weight_value"], df["total_sales"]),
         "weight_bins": weight_bins,
     }
 
     # Visibility analysis
     vis_valid = df.dropna(subset=["visibility"])
+    pos_vis_df = vis_valid[vis_valid["visibility"] > 0]
     step_v = max(1, len(vis_valid) // 150)
     vis_scatter = (
-        vis_valid.iloc[::step_v][["sku_code", "outlet_type", "visibility", "total_sales"]]
-        .head(150)
-        .round(4)
-        .to_dict(orient="records")
+        dataframe_to_clean_records(
+            vis_valid.iloc[::step_v][["sku_code", "outlet_type", "visibility", "total_sales"]]
+            .head(150)
+            .round(4)
+        )
         if not vis_valid.empty
         else []
     )
     visibility_analysis = {
+        "total_records_evaluated": int(len(vis_valid)),
         "zero_visibility_count": int((vis_valid["visibility"] == 0).sum()) if not vis_valid.empty else 0,
-        "positive_visibility_count": int((vis_valid["visibility"] > 0).sum()) if not vis_valid.empty else 0,
+        "positive_visibility_count": int(len(pos_vis_df)),
         "mean_visibility": round(float(vis_valid["visibility"].mean()), 4) if not vis_valid.empty else None,
+        "positive_mean_visibility": round(float(pos_vis_df["visibility"].mean()), 4) if not pos_vis_df.empty else None,
         "max_visibility": round(float(vis_valid["visibility"].max()), 4) if not vis_valid.empty else None,
         "visibility_vs_sales_corr": _safe_corr(df["visibility"], df["total_sales"]),
+        "positive_visibility_vs_sales_corr": _safe_corr(
+            pos_vis_df["visibility"], pos_vis_df["total_sales"]
+        )
+        if not pos_vis_df.empty
+        else None,
         "visibility_scatter_sample": vis_scatter,
     }
 
@@ -314,8 +339,8 @@ def get_sales_analytics(
         )
         .round(2)
     )
-    top_products = prod_grp.sort_values("total_sales", ascending=False).head(10).to_dict(orient="records")
-    lowest_products = prod_grp.sort_values("total_sales", ascending=True).head(10).to_dict(orient="records")
+    top_products = dataframe_to_clean_records(prod_grp.sort_values("total_sales", ascending=False).head(10))
+    lowest_products = dataframe_to_clean_records(prod_grp.sort_values("total_sales", ascending=True).head(10))
 
     counts, edges = np.histogram(df["total_sales"].values, bins=10)
     sales_dist = [
@@ -335,7 +360,7 @@ def get_sales_analytics(
         bins = [0, 70, 140, 200, 100000]
         labels = ["Low (< 70)", "Medium (70 - 140)", "High (140 - 200)", "Premium (> 200)"]
         df_mrp["mrp_tier"] = pd.cut(df_mrp["mrp"], bins=bins, labels=labels, include_lowest=True)
-        mrp_analysis = (
+        mrp_analysis = dataframe_to_clean_records(
             df_mrp.groupby("mrp_tier", observed=False, as_index=False)
             .agg(
                 record_count=("total_sales", "count"),
@@ -344,14 +369,12 @@ def get_sales_analytics(
                 total_sales=("total_sales", "sum"),
             )
             .round(2)
-            .to_dict(orient="records")
         )
         step = max(1, len(df_mrp) // 150)
-        mrp_scatter_sample = (
+        mrp_scatter_sample = dataframe_to_clean_records(
             df_mrp.iloc[::step][["sku_code", "category", "outlet_type", "mrp", "total_sales"]]
             .head(150)
             .round(2)
-            .to_dict(orient="records")
         )
 
     return {
@@ -436,17 +459,101 @@ def get_ml_feature_importance() -> dict[str, list[dict[str, Any]]]:
 
 
 def get_data_quality_summary(db: Session) -> dict[str, Any]:
-    """Return Big Mart raw validation, missing value counts, preprocessing summary, and DB counts."""
+    """Compute Big Mart validation, missing counts, and summary stats from actual CSV & SQLite data."""
     eda = {}
     if BIGMART_EDA_JSON.exists():
         with open(BIGMART_EDA_JSON, "r", encoding="utf-8") as f:
             eda = json.load(f)
 
+    validation = dict(eda.get("validation", {}))
+    summary_metrics = dict(eda.get("summary_metrics", {}))
+
+    if BIGMART_RAW_CSV.exists():
+        raw_df = pd.read_csv(BIGMART_RAW_CSV)
+        row_count = int(len(raw_df))
+        col_count = int(raw_df.shape[1])
+
+        missing_counts: dict[str, int] = {}
+        missing_pcts: dict[str, float] = {}
+        for col in ("Item_Weight", "Outlet_Size"):
+            if col in raw_df.columns:
+                miss_cnt = int(raw_df[col].isna().sum())
+                missing_counts[col] = miss_cnt
+                missing_pcts[col] = round((miss_cnt / row_count) * 100.0, 2) if row_count else 0.0
+
+        missing_outlet_codes: list[str] = []
+        if "Outlet_Size" in raw_df.columns and "Outlet_Identifier" in raw_df.columns:
+            missing_outlet_codes = sorted(
+                raw_df.loc[raw_df["Outlet_Size"].isna(), "Outlet_Identifier"]
+                .dropna()
+                .astype(str)
+                .unique()
+                .tolist()
+            )
+
+        zero_vis = (
+            int((raw_df["Item_Visibility"] == 0).sum())
+            if "Item_Visibility" in raw_df.columns
+            else 0
+        )
+        dup_pairs = (
+            int(raw_df.duplicated(subset=["Item_Identifier", "Outlet_Identifier"]).sum())
+            if {"Item_Identifier", "Outlet_Identifier"}.issubset(raw_df.columns)
+            else 0
+        )
+
+        validation.update(
+            {
+                "row_count": row_count,
+                "column_count": col_count,
+                "exact_duplicate_rows": int(raw_df.duplicated().sum()),
+                "duplicate_item_outlet_pairs": dup_pairs,
+                "zero_visibility_count": zero_vis,
+                "missing_values_before_cleaning": missing_counts,
+                "missing_percentages": missing_pcts,
+                "missing_outlet_size_codes": missing_outlet_codes,
+                "schema_valid": True,
+            }
+        )
+
+        summary_metrics.update(
+            {
+                "total_records": row_count,
+                "unique_products": int(raw_df["Item_Identifier"].nunique())
+                if "Item_Identifier" in raw_df.columns
+                else summary_metrics.get("unique_products"),
+                "unique_outlets": int(raw_df["Outlet_Identifier"].nunique())
+                if "Outlet_Identifier" in raw_df.columns
+                else summary_metrics.get("unique_outlets"),
+                "unique_categories": int(raw_df["Item_Type"].nunique())
+                if "Item_Type" in raw_df.columns
+                else summary_metrics.get("unique_categories"),
+                "verified_selling_prices_available": False,
+            }
+        )
+
+    cleaned_shape = None
+    if BIGMART_CLEANED_CSV.exists():
+        cleaned_df = pd.read_csv(BIGMART_CLEANED_CSV)
+        cleaned_shape = {
+            "filename": BIGMART_CLEANED_CSV.name,
+            "row_count": int(len(cleaned_df)),
+            "column_count": int(cleaned_df.shape[1]),
+        }
+
     bm = db.query(Retailer).filter(Retailer.code == "bigmart").first()
+    bm_id = bm.id if bm else -1
+    db_sales_count = db.query(SalesRecord).filter(SalesRecord.retailer_id == bm_id).count()
+    db_product_count = db.query(Product).filter(Product.retailer_id == bm_id).count()
+    db_store_count = db.query(Store).filter(Store.retailer_id == bm_id).count()
     uploads_count = db.query(DatasetUpload).count()
+
+    mw = validation.get("missing_values_before_cleaning", {}).get("Item_Weight", 0)
+    ms = validation.get("missing_values_before_cleaning", {}).get("Outlet_Size", 0)
+
     return {
         "primary_dataset": {
-            "filename": "bigmart_dataset.csv",
+            "filename": BIGMART_RAW_CSV.name,
             "source": "Big Mart Historical Outlet-Item Sales Dataset",
             "status": bm.dataset_status if bm else "pending",
             "original_preserved": BIGMART_RAW_CSV.exists(),
@@ -455,31 +562,37 @@ def get_data_quality_summary(db: Session) -> dict[str, Any]:
                 "Standardized Item_Fat_Content labels (LF/low fat -> Low Fat; reg -> Regular; NC* SKUs -> Non-Edible).",
                 "Extracted broad item categories from Item_Identifier prefix (FD=Food, DR=Drinks, NC=Non-Consumable).",
                 "Computed deterministic Outlet_Age relative to 2013 reference year.",
-                "Preserved missing Item_Weight (1,463) and Outlet_Size (2,410) honestly in cleaned CSV/DB; fitted ML imputation strictly on X_train.",
+                f"Preserved missing Item_Weight ({mw:,}) and Outlet_Size ({ms:,}) honestly in cleaned CSV/DB; fitted ML imputation strictly on X_train.",
                 "Marked all Item_MRP records as MRP_ONLY (is_selling_price_verified = False); never treated MRP as selling price.",
             ],
         },
         "uploads_logged": uploads_count,
-        "bigmart_validation": eda.get("validation", {}),
-        "bigmart_summary": eda.get("summary_metrics", {}),
+        "cleaned_dataset": cleaned_shape,
+        "database_counts": {
+            "sales_records": db_sales_count,
+            "unique_products": db_product_count,
+            "unique_outlets": db_store_count,
+        },
+        "bigmart_validation": validation,
+        "bigmart_summary": summary_metrics,
     }
 
 
 def get_cleaned_dataset_preview(limit: int = 25, offset: int = 0) -> dict[str, Any]:
-    """Return a paginated preview of bigmart_cleaned.csv without loading all rows into JSON."""
+    """Return a JSON-safe paginated preview of bigmart_cleaned.csv without NaN serialization errors."""
     source_path = BIGMART_CLEANED_CSV if BIGMART_CLEANED_CSV.exists() else BIGMART_RAW_CSV
     if not source_path.exists():
         return {"total": 0, "columns": [], "rows": []}
     df = pd.read_csv(source_path)
     total = int(len(df))
     slice_df = df.iloc[offset : offset + limit]
-    rows = slice_df.where(slice_df.notna(), None).to_dict(orient="records")
+    rows = dataframe_to_clean_records(slice_df)
     return {
         "source_file": source_path.name,
         "total": total,
         "limit": limit,
         "offset": offset,
-        "columns": list(df.columns),
+        "columns": [str(c) for c in df.columns],
         "rows": rows,
     }
 
@@ -562,6 +675,14 @@ def build_export_report(
         df = pd.DataFrame(get_ml_actual_vs_predicted(sample_size=100))
         return _dataframe_to_export_bytes(df, file_format, "Actual_vs_Predicted")
 
+    if rtype == "reliance_financials":
+        df = pd.read_excel(RELIANCE_RAW_XLSX, sheet_name="Retail_Financials") if RELIANCE_RAW_XLSX.exists() else pd.DataFrame()
+        return _dataframe_to_export_bytes(df, file_format, "Reliance_Financials")
+
+    if rtype == "reliance_grocery_listings":
+        df = pd.read_excel(RELIANCE_RAW_XLSX, sheet_name="Grocery_Prices") if RELIANCE_RAW_XLSX.exists() else pd.DataFrame()
+        return _dataframe_to_export_bytes(df, file_format, "Reliance_Grocery_Listings")
+
     if rtype == "powerbi_star_schema":
         if file_format.lower().strip() != "xlsx":
             raise ValueError("powerbi_star_schema requires format='xlsx' for multi-sheet Star Schema export.")
@@ -570,7 +691,7 @@ def build_export_report(
     raise ValueError(
         "Unsupported report_type. Choose from: cleaned_bigmart, outlet_analytics, category_summary, "
         "outlet_comparison, product_mrp_analysis, location_tier_analysis, ml_evaluation, "
-        "ml_actual_vs_predicted, powerbi_star_schema."
+        "ml_actual_vs_predicted, reliance_financials, reliance_grocery_listings, powerbi_star_schema."
     )
 
 

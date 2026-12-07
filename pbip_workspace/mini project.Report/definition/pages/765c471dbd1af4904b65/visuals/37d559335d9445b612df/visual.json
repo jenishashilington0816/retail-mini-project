@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "37d559335d9445b612df",
+  "position": {
+    "x": 365,
+    "y": 102.5,
+    "z": 1000,
+    "height": 157.5,
+    "width": 327.5,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Latest EBITDA"
+                }
+              },
+              "queryRef": "BigMart.Latest EBITDA",
+              "nativeQueryRef": "Latest EBITDA"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

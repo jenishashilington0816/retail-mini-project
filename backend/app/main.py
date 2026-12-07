@@ -5,9 +5,9 @@ from typing import Optional
 
 import joblib
 import pandas as pd
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, Response
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
@@ -29,6 +29,10 @@ from backend.app.services.comparison_engine import (
     run_outlet_comparison,
     run_outlet_mrp_basket,
 )
+from backend.app.services.powerbi_service import (
+    get_pbix_metadata,
+    get_reliance_retail_overview,
+)
 from config import (
     BEST_MODEL_PATH,
     BIGMART_CLEANED_CSV,
@@ -37,6 +41,8 @@ from config import (
     BIGMART_UPLOAD_TEMPLATE_XLSX,
     LINEAR_MODEL_PATH,
     ML_EVALUATION_JSON,
+    PBIP_DIR,
+    PBIX_PATH,
     PROJECT_OBJECTIVE,
     PROJECT_TITLE,
     XGBOOST_MODEL_PATH,
@@ -71,10 +77,19 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """Ensure unexpected server errors return structured JSON inside CORS middleware."""
+    return JSONResponse(
+        status_code=500,
+        content={"detail": f"Internal server error on {request.url.path}: {exc}"},
+    )
 
 
 @app.get("/")
@@ -107,6 +122,9 @@ def root(db: Session = Depends(get_db)):
             "/api/uploads/history",
             "/api/uploads/quality",
             "/api/reports/export",
+            "/api/powerbi/status",
+            "/api/powerbi/reliance",
+            "/api/powerbi/pbix/download",
         ],
     }
 
@@ -222,6 +240,7 @@ def sales_analytics(
     location_type: Optional[str] = Query(default=None),
     outlet_size: Optional[str] = Query(default=None),
     broad_category: Optional[str] = Query(default=None),
+    fat_content: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
     return get_sales_analytics(
@@ -231,6 +250,7 @@ def sales_analytics(
         location_type=location_type or None,
         outlet_size=outlet_size or None,
         broad_category=broad_category or None,
+        fat_content=fat_content or None,
     )
 
 
@@ -660,4 +680,38 @@ def export_report(
         content=data,
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.get("/api/powerbi/status")
+def powerbi_status():
+    return {
+        "pbix": get_pbix_metadata(),
+        "reliance_overview": get_reliance_retail_overview(),
+    }
+
+
+@app.get("/api/powerbi/reliance")
+def powerbi_reliance_data():
+    return get_reliance_retail_overview()
+
+
+@app.get("/api/powerbi/pbix/download")
+def download_pbix_file():
+    """Download a current PBIX package only if exported cleanly from Power BI Desktop (never serve outdated backups)."""
+    pbip_exported_pbix = PBIP_DIR / "mini project.pbix"
+    target = PBIX_PATH if PBIX_PATH.exists() else (pbip_exported_pbix if pbip_exported_pbix.exists() else None)
+    if target is None:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "Current mini project.pbix package has not been exported from pbip_workspace/mini project.pbip yet. "
+                "Open pbip_workspace/mini project.pbip in Power BI Desktop and use File -> Save as -> .pbix to generate a current PBIX file "
+                "(outdated pre-PBIP backups in archive/ are intentionally not served as current)."
+            ),
+        )
+    return FileResponse(
+        path=str(target),
+        media_type="application/octet-stream",
+        filename="mini_project.pbix",
     )

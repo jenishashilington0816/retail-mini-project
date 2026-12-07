@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b8d394e3f557cc11128e",
+  "position": {
+    "x": 25,
+    "y": 275,
+    "z": 3000,
+    "height": 165,
+    "width": 307.5,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Total Grocery Listings"
+                }
+              },
+              "queryRef": "BigMart.Total Grocery Listings",
+              "nativeQueryRef": "Total Grocery Listings"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

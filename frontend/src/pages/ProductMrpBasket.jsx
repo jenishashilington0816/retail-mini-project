@@ -101,7 +101,7 @@ export default function ProductMrpBasket() {
 
       <InfoCallout>
         <strong>MRP-Based Estimates Only:</strong> All values shown are based on recorded{" "}
-        <code>Item_MRP</code> (Maximum Retail Price), NOT verified selling prices. This page does not claim real-world discounts, customer savings, live stock availability, or cheaper real-world retailers. Outlets missing any selected SKU are marked incomplete and excluded from complete-basket comparisons.
+        <code>Item_MRP</code> (Maximum Retail Price), NOT verified selling prices. This page never describes MRP differences as verified customer savings, discounts, live inventory availability, or cheaper real-world prices. Outlets without recorded entries for any selected SKU are marked incomplete and excluded from complete-basket comparisons.
       </InfoCallout>
 
       {error && <ErrorBanner message={error} />}
@@ -109,7 +109,21 @@ export default function ProductMrpBasket() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: SKU Search & Cross-Outlet MRP Inspector */}
         <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-6">
-          <h3 className="text-base font-bold">Search Big Mart Products (Item_Identifier)</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-bold">Search Big Mart Products (Item_Identifier)</h3>
+            {(search || categoryFilter) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setCategoryFilter("");
+                }}
+                className="text-xs font-semibold text-navy-700 hover:underline dark:text-blue-400"
+              >
+                Clear Search
+              </button>
+            )}
+          </div>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -135,6 +149,10 @@ export default function ProductMrpBasket() {
 
           {loading ? (
             <LoadingSpinner label="Searching Item_Identifiers..." />
+          ) : catalog.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              No Item_Identifiers matched your search or category filter.
+            </div>
           ) : (
             <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
               {catalog.map((item) => (
@@ -147,8 +165,8 @@ export default function ProductMrpBasket() {
                     >
                       {item.sku_code}
                     </button>
-                    <p className="text-xs text-slate-500">
-                      {item.category} · Avg MRP: {formatCurrency(item.avg_mrp)} ({item.min_mrp === item.max_mrp ? "Consistent MRP" : `${formatCurrency(item.min_mrp)}–${formatCurrency(item.max_mrp)}`}) · {item.outlets_stocked_count}/10 outlets
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {item.category} · Avg MRP: {formatCurrency(item.avg_mrp)} ({item.min_mrp === item.max_mrp ? "Consistent MRP" : `${formatCurrency(item.min_mrp)}–${formatCurrency(item.max_mrp)}`}) · Recorded SKU coverage: {item.outlets_stocked_count}/10 outlets
                     </p>
                   </div>
                   <button
@@ -205,18 +223,32 @@ export default function ProductMrpBasket() {
 
         {/* Right: MRP Basket Builder & Outlet Completeness Evaluator */}
         <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-base font-bold">
               <ShoppingBasket className="h-5 w-5 text-navy-700 dark:text-blue-400" />
               MRP Basket ({basket.length} SKUs)
             </h3>
-            <button
-              onClick={handleCalculateBasket}
-              disabled={basket.length === 0 || calculating}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-            >
-              {calculating ? "Calculating..." : "Estimate Outlet Basket MRP"}
-            </button>
+            <div className="flex items-center gap-2">
+              {basket.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBasket([]);
+                    setBasketResult(null);
+                  }}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  Clear Basket
+                </button>
+              )}
+              <button
+                onClick={handleCalculateBasket}
+                disabled={basket.length === 0 || calculating}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {calculating ? "Calculating..." : "Estimate Outlet Basket MRP"}
+              </button>
+            </div>
           </div>
 
           {basket.length === 0 ? (
@@ -229,8 +261,8 @@ export default function ProductMrpBasket() {
                 <div key={item.sku_code} className="flex items-center justify-between gap-2 py-2.5">
                   <div>
                     <p className="text-sm font-bold">{item.sku_code}</p>
-                    <p className="text-xs text-slate-500">
-                      {item.category} · Avg MRP {formatCurrency(item.avg_mrp)} · {item.outlets_stocked_count}/10 outlets
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {item.category} · Avg MRP {formatCurrency(item.avg_mrp)} · Recorded in {item.outlets_stocked_count}/10 outlets
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -284,7 +316,7 @@ export default function ProductMrpBasket() {
                   subtitle={
                     basketResult.lowest_complete_mrp_outlet
                       ? `Outlet ${basketResult.lowest_complete_mrp_outlet.outlet_code} (MRP estimate only)`
-                      : "No single outlet carries all selected SKUs"
+                      : "No single outlet has recorded MRP entries for all selected SKUs"
                   }
                   tone={basketResult.lowest_complete_mrp_outlet ? "navy" : "amber"}
                 />
@@ -316,8 +348,8 @@ export default function ProductMrpBasket() {
                           <span
                             className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                               o.is_complete_basket
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-amber-100 text-amber-800"
+                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200"
+                                : "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
                             }`}
                           >
                             {o.comparison_status}

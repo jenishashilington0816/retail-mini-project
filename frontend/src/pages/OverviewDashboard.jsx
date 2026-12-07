@@ -3,7 +3,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  ComposedChart,
   Legend,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -22,6 +24,8 @@ import {
 } from "lucide-react";
 import {
   ErrorBanner,
+  formatAxisCurrency,
+  formatCompactCurrency,
   formatCurrency,
   formatNumber,
   KpiCard,
@@ -30,30 +34,67 @@ import {
 } from "../components/CommonUI";
 import { extractApiError, fetchDashboardSummary } from "../services/api";
 
+const AXIS_TICK = { fontSize: 11, fill: "#64748b" };
+const GRID_STROKE = "rgba(148, 163, 184, 0.25)";
+
+function ChartTooltip({ active, payload, label, mode = "currency" }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-800">
+      <p className="mb-1 font-semibold text-slate-900 dark:text-white">{label}</p>
+      {payload.map((entry, idx) => (
+        <p key={idx} className="flex items-center justify-between gap-4 text-slate-700 dark:text-slate-200">
+          <span className="flex items-center gap-1.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{ backgroundColor: entry.color || "#1e3a8a" }}
+            />
+            {entry.name}:
+          </span>
+          <span className="font-semibold">
+            {mode === "r2"
+              ? Number(entry.value).toFixed(4)
+              : formatCurrency(entry.value)}
+          </span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export default function OverviewDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadData() {
-    setLoading(true);
+  async function loadData(isRefresh = false) {
+    if (isRefresh && data) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setError("");
     try {
       const res = await fetchDashboardSummary();
       setData(res);
+      if (isRefresh) {
+        window.dispatchEvent(new Event("bigmart:dataset-updated"));
+      }
     } catch (err) {
       setError(extractApiError(err));
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }
 
   useEffect(() => {
-    loadData();
+    loadData(false);
   }, []);
 
-  if (loading) return <LoadingSpinner label="Loading Big Mart dashboard KPIs..." />;
-  if (error) return <ErrorBanner message={error} onRetry={loadData} />;
+  if (loading && !data) return <LoadingSpinner label="Loading Big Mart dashboard KPIs..." />;
+  if (error && !data) return <ErrorBanner message={error} onRetry={() => loadData(false)} />;
   if (!data) return null;
 
   const kpis = data.overview_kpis || {};
@@ -70,20 +111,24 @@ export default function OverviewDashboard() {
         subtitle={data.project_title}
         actions={
           <button
-            onClick={loadData}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            onClick={() => loadData(true)}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh Data
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            {refreshing ? "Refreshing..." : "Refresh Data"}
           </button>
         }
       />
+
+      {error && <ErrorBanner message={error} onRetry={() => loadData(true)} />}
 
       {/* 8 Revised KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           title="Total Recorded Outlet Sales"
-          value={formatCurrency(kpis.total_outlet_sales)}
+          value={formatCompactCurrency(kpis.total_outlet_sales)}
+          valueTooltip={`Exact Total: ${formatCurrency(kpis.total_outlet_sales)}`}
           subtitle={`Across ${formatNumber(kpis.total_records)} records (${data.dataset_source})`}
           icon={IndianRupee}
           tone="navy"
@@ -155,18 +200,52 @@ export default function OverviewDashboard() {
             Outlet-wise Total &amp; Average Sales
           </h3>
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-            Comparison across all 10 Big Mart outlets
+            Total sales (left axis) &amp; average sales per record (right axis) across all 10 outlets
           </p>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={outletSales}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="outlet_code" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(val) => formatCurrency(val)} />
-                <Legend />
-                <Bar dataKey="total_sales" name="Total Sales" fill="#1e3a8a" radius={[4, 4, 0, 0]} />
-              </BarChart>
+              <ComposedChart data={outletSales} margin={{ top: 8, right: 8, left: 4, bottom: 16 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis
+                  dataKey="outlet_code"
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={48}
+                  tick={AXIS_TICK}
+                />
+                <YAxis
+                  yAxisId="total"
+                  tickFormatter={formatAxisCurrency}
+                  width={56}
+                  tick={AXIS_TICK}
+                />
+                <YAxis
+                  yAxisId="avg"
+                  orientation="right"
+                  tickFormatter={formatAxisCurrency}
+                  width={56}
+                  tick={AXIS_TICK}
+                />
+                <Tooltip content={<ChartTooltip mode="currency" />} />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
+                <Bar
+                  yAxisId="total"
+                  dataKey="total_sales"
+                  name="Total Sales"
+                  fill="#1e3a8a"
+                  radius={[4, 4, 0, 0]}
+                />
+                <Line
+                  yAxisId="avg"
+                  type="monotone"
+                  dataKey="avg_sales_per_record"
+                  name="Average Sales / Record"
+                  stroke="#f59e0b"
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, fill: "#f59e0b" }}
+                />
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -178,14 +257,25 @@ export default function OverviewDashboard() {
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
             Mean &amp; median sales across store formats
           </p>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={outletTypes}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="outlet_type" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(val) => formatCurrency(val)} />
-                <Legend />
+              <BarChart data={outletTypes} margin={{ top: 8, right: 12, left: 4, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis
+                  dataKey="outlet_type"
+                  interval={0}
+                  angle={-15}
+                  textAnchor="end"
+                  height={58}
+                  tick={AXIS_TICK}
+                />
+                <YAxis
+                  tickFormatter={formatAxisCurrency}
+                  width={56}
+                  tick={AXIS_TICK}
+                />
+                <Tooltip content={<ChartTooltip mode="currency" />} />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Bar dataKey="avg_sales" name="Mean Sales" fill="#2563eb" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="median_sales" name="Median Sales" fill="#0f766e" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -203,13 +293,27 @@ export default function OverviewDashboard() {
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
             Total Item_Outlet_Sales per product category
           </p>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={categorySales.slice(0, 10)} layout="vertical" margin={{ left: 30 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis type="number" tick={{ fontSize: 11 }} />
-                <YAxis dataKey="category" type="category" width={125} tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(val) => formatCurrency(val)} />
+              <BarChart
+                data={categorySales.slice(0, 10)}
+                layout="vertical"
+                margin={{ top: 4, right: 16, left: 10, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis
+                  type="number"
+                  tickFormatter={formatAxisCurrency}
+                  tick={AXIS_TICK}
+                />
+                <YAxis
+                  dataKey="category"
+                  type="category"
+                  width={145}
+                  interval={0}
+                  tick={AXIS_TICK}
+                />
+                <Tooltip content={<ChartTooltip mode="currency" />} />
                 <Bar dataKey="total_sales" name="Total Sales" fill="#0d9488" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
@@ -223,14 +327,14 @@ export default function OverviewDashboard() {
           <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
             Held-out regression R² on Big Mart Item_Outlet_Sales
           </p>
-          <div className="h-72 w-full">
+          <div className="h-80 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={mlSummary}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="model_name" tick={{ fontSize: 11 }} />
-                <YAxis domain={[0, 1]} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
+              <BarChart data={mlSummary} margin={{ top: 8, right: 12, left: 4, bottom: 12 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} />
+                <XAxis dataKey="model_name" interval={0} tick={AXIS_TICK} />
+                <YAxis domain={[0, 1]} tick={AXIS_TICK} />
+                <Tooltip content={<ChartTooltip mode="r2" />} />
+                <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Bar dataKey="r2_score" name="Test R² Score" fill="#1e40af" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

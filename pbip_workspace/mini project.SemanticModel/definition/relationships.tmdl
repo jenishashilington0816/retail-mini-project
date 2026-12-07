@@ -1,0 +1,5 @@
+relationship a2f4922f-f692-483c-8261-197515f3c27f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Grocery_Prices.Retrieved_Date
+	toColumn: LocalDateTable_53d5a643-184c-4b14-90a4-ce0980c0f77c.Date
+

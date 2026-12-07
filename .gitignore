@@ -13,3 +13,17 @@ build/
 .ipynb_checkpoints/
 archive/
 *.bak
+.pbi/
+**/.pbi/
+Thumbs.db
+ehthumbs.db
+.DS_Store
+*.tmp
+*.temp
+~$*
+*.pem
+*.key
+secrets.*
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm

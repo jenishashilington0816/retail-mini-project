@@ -118,46 +118,49 @@ SQLite via SQLAlchemy ORM:
 
 ---
 
-## 6. Installation & Startup Commands (Windows PowerShell)
+## 6. Installation & Startup Commands (Any Windows Laptop)
 
-### 1) Install Dependencies (if setting up fresh)
+Run all commands from the cloned/extracted **repository root folder** (`<repo-root>`).
+
+### 1) Install Dependencies (Fresh Setup)
 ```powershell
-cd "c:\Users\lenovo\Documents\retail mini project"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 
-cd "c:\Users\lenovo\Documents\retail mini project\frontend"
-$env:PATH = "$env:LOCALAPPDATA\Programs\nodejs;$env:PATH"
+cd frontend
 npm.cmd install
+Copy-Item .env.example .env -Force
+cd ..
 ```
 
-### 2) Start Backend Server (Terminal 1)
+> **Environment & Production Build Notes:**
+> - For local `npm.cmd run dev` / `npm.cmd run preview`, keep `VITE_API_BASE_URL=` empty in `frontend/.env` so Vite proxies `/api` and `/health` to `http://127.0.0.1:8000` seamlessly on both `http://localhost:5173` and `http://127.0.0.1:5173`.
+> - For standalone cross-origin production builds, set `VITE_API_BASE_URL=https://your-backend-host` in `frontend/.env.production` before running `npm.cmd run build`.
+
+### 2) Start Backend Server (Terminal 1, from `<repo-root>`)
 ```powershell
-cd "c:\Users\lenovo\Documents\retail mini project"
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 3) Start Frontend Server (Terminal 2)
+### 3) Start Frontend Server (Terminal 2, from `<repo-root>\frontend`)
 ```powershell
-cd "c:\Users\lenovo\Documents\retail mini project\frontend"
-$env:PATH = "$env:LOCALAPPDATA\Programs\nodejs;$env:PATH"
 npm.cmd run dev
 ```
 
-- **Website URL:** `http://localhost:5173`
-- **Swagger API Docs:** `http://localhost:8000/docs`
+- **Website URL:** `http://localhost:5173` (or `http://127.0.0.1:5173`)
+- **Swagger API Docs:** `http://127.0.0.1:8000/docs`
+- **Power BI Project:** Open `pbip_workspace/mini project.pbip` in Power BI Desktop and configure `ProjectRootPath` via **Transform Data → Edit Parameters** (see [POWER_BI_INTEGRATION_GUIDE.md](POWER_BI_INTEGRATION_GUIDE.md)).
 
 ---
 
 ## 7. Testing Commands
 
 ```powershell
-cd "c:\Users\lenovo\Documents\retail mini project"
 python -m pytest tests/test_phase2_suite.py tests/test_phase3_comparison.py -v -o faulthandler_timeout=60
 ```
 
-Frontend production build check:
+Frontend production build check (from `<repo-root>\frontend`):
 ```powershell
-cd "c:\Users\lenovo\Documents\retail mini project\frontend"
-$env:PATH = "$env:LOCALAPPDATA\Programs\nodejs;$env:PATH"
 npm.cmd run build
 ```

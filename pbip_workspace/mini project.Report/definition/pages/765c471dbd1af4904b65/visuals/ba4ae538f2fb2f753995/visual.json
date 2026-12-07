@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "ba4ae538f2fb2f753995",
+  "position": {
+    "x": 365,
+    "y": 270,
+    "z": 4000,
+    "height": 165,
+    "width": 327.5,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Average Grocery Price"
+                }
+              },
+              "queryRef": "BigMart.Average Grocery Price",
+              "nativeQueryRef": "Average Grocery Price"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

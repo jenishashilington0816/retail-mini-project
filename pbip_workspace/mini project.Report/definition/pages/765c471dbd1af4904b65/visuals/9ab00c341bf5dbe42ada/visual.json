@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9ab00c341bf5dbe42ada",
+  "position": {
+    "x": 25,
+    "y": 90,
+    "z": 0,
+    "height": 167.5,
+    "width": 307.5,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "BigMart"
+                    }
+                  },
+                  "Property": "Latest Gross Revenue"
+                }
+              },
+              "queryRef": "BigMart.Latest Gross Revenue",
+              "nativeQueryRef": "Latest Gross Revenue"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

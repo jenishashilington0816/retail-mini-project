@@ -67,8 +67,10 @@ export default function Layout() {
       }
     }
     checkBackend();
+    window.addEventListener("bigmart:dataset-updated", checkBackend);
     return () => {
       active = false;
+      window.removeEventListener("bigmart:dataset-updated", checkBackend);
     };
   }, []);
 
@@ -108,7 +110,7 @@ export default function Layout() {
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{label}</span>
+            <span className="whitespace-normal leading-snug">{label}</span>
           </NavLink>
         ))}
       </nav>
@@ -148,14 +150,19 @@ export default function Layout() {
               {apiStatus.records ? apiStatus.records.toLocaleString("en-IN") : "—"}
             </span>
           </div>
+          <p className="mt-2 border-t border-white/10 pt-2 text-[10px] leading-snug text-slate-400">
+            Currency Assumption: Monetary metrics formatted in Indian Rupees (₹ / INR).
+          </p>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
-      <aside className="hidden w-64 shrink-0 lg:block">{SidebarContent}</aside>
+    <div className="flex min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      <aside className="hidden w-72 shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto">
+        {SidebarContent}
+      </aside>
 
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -178,11 +185,12 @@ export default function Layout() {
               <Menu className="h-5 w-5" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-navy-800 dark:text-blue-200">
+              <p className="text-sm font-bold leading-snug text-navy-800 dark:text-blue-200">
                 Comparative Retail Outlet Sales Analysis and ML-Based Sales Prediction of Big Mart Using Power BI
               </p>
-              <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                10 Big Mart Outlets · 1,559 Unique Products · 8,523 Historical Records
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                10 Big Mart Outlets · 1,559 Unique Products ·{" "}
+                {(apiStatus.records || 8523).toLocaleString("en-IN")} Historical Records
               </p>
             </div>
           </div>
